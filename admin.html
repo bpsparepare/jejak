@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEJAK Admin · BPS Kota Parepare</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<style>
+:root{--ink:#0b0b14;--mut:#5f6075;--line:#dcd7f0;--p:#6c5ce7;--p2:#5a49d6;--err:#c0261e;--ok:#1f8a5b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;background:linear-gradient(160deg,#f4f0fd,#e9e3f9 55%,#efeafb) fixed;min-height:100vh}
+.w{max-width:1200px;margin:0 auto;padding:0 24px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0;flex-wrap:wrap}
+.logo{font:700 1.6rem Outfit,sans-serif}.logo small{font:500 .8rem Inter;color:var(--mut);margin-left:8px}
+.tabs{display:flex;gap:6px;background:#fff;padding:5px;border-radius:14px;box-shadow:0 6px 20px rgba(88,70,190,.1)}
+.tabs button{border:0;background:none;padding:9px 18px;border-radius:10px;font:600 .92rem Inter;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--p);color:#fff}
+.card{background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:20px;padding:22px;box-shadow:0 10px 34px rgba(88,70,190,.09);margin-bottom:18px}
+h2{font:600 1.35rem Outfit,sans-serif;margin:0 0 14px}
+input,select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.18)}
+button{font:600 .9rem Inter;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 18px rgba(108,92,231,.3)}
+.dng{color:var(--err)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input,.bar select{width:auto;min-width:160px}.sp{flex:1}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+td.c{width:36px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--p)}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+.Draft{background:#fff1dc;color:#9a5a00}.Generated{background:#dff5ea;color:var(--ok)}
+.mut{color:var(--mut);font-size:.85rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.g3{grid-template-columns:1fr}}
+label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
+#login{max-width:380px;margin:12vh auto}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:99;max-width:90vw}
+/* preview */
+#pv{position:fixed;inset:0;background:#d9d5ec;z-index:50;overflow:auto;display:none}
+#pv .tb{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:12px 20px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:2;flex-wrap:wrap}
+.sheet{width:210mm;min-height:297mm;margin:18px auto;padding:15mm;background:#fff;color:#000;font:12pt/1.35 Calibri,Carlito,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.sheet h3{text-align:center;font-weight:400;font-size:12pt;margin:0 0 8px}
+.sheet table{min-width:0;margin-bottom:0;border:1px solid #000}.sheet .ta{margin-bottom:1.35em}
+.sheet td,.sheet th{border:1px solid #000;padding:6px 8px;text-transform:none;letter-spacing:0;font-size:12pt;color:#000;font-weight:400;vertical-align:top}
+.sheet th{text-align:center}.sheet ul{margin:4px 0 6px;padding-left:34px}.sheet li{margin:3px 0;text-align:justify}
+.sheet .t{padding-left:22px}.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0}
+.ph img{width:100%;height:60mm;object-fit:cover;border:1px solid #888}
+.ttd{width:100%;border:0!important}.ttd td{border:0!important;text-align:center;width:50%;padding-top:4px}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}body>*:not(#pv){display:none!important}
+ #pv{position:static;display:block!important;background:#fff;overflow:visible}#pv .tb{display:none}
+ .sheet{margin:0;box-shadow:none;page-break-after:always;width:auto;min-height:0}
+ .sheet .ta,.sheet tr,.ph{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="login" class="card" style="display:none">
+ <div class="logo" style="margin-bottom:14px">JEJAK<small>Admin</small></div>
+ <label for="em">Username</label><input id="em" autocomplete="username">
+ <label for="pw" style="margin-top:10px">Kata sandi</label><input id="pw" type="password" autocomplete="current-password">
+ <button class="pri" id="lg" style="width:100%;margin-top:16px">Masuk</button>
+</div>
+
+<div class="w" id="app" style="display:none">
+ <header class="top">
+  <div class="logo">JEJAK<small>Admin · BPS Kota Parepare</small></div>
+  <div class="tabs"><button class="on" data-t="lap">Kelola Laporan</button><button data-t="keg">Jenis Kegiatan</button></div>
+  <button id="out">Keluar</button>
+ </header>
+
+ <section id="t-lap">
+  <div class="card">
+   <div class="bar">
+    <input id="q" placeholder="Cari nama, kelurahan, kegiatan…">
+    <select id="fs"><option value="">Semua status</option><option>Draft</option><option>Generated</option></select>
+    <span class="sp"></span><span class="mut" id="cnt"></span>
+   </div>
+   <div class="tw"><table>
+    <thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Tanggal</th><th>Pelaksana</th><th>Kegiatan (survei)</th><th>Lokasi</th><th>Kegiatan / Program / Komponen</th><th>Status</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="7" class="mut">Memuat…</td></tr></tbody>
+   </table></div>
+  </div>
+  <div class="card" id="mng">
+   <h2>Kelola laporan terpilih <span class="mut" id="ns"></span></h2>
+   <div class="g3">
+    <div><label for="f_kegiatan">Kegiatan</label><input id="f_kegiatan" list="dl_kegiatan"></div>
+    <div><label for="f_program">Program yang membiayai</label><input id="f_program" list="dl_program"></div>
+    <div><label for="f_komponen">Komponen</label><input id="f_komponen" list="dl_komponen"></div>
+   </div>
+   <datalist id="dl_kegiatan"></datalist><datalist id="dl_program"></datalist><datalist id="dl_komponen"></datalist>
+   <div class="bar" style="margin:14px 0 0">
+    <button id="sv">Simpan ke laporan terpilih</button>
+    <button class="pri" id="pvb">Preview laporan</button>
+    <span class="mut">Isian ini berlaku untuk semua laporan yang dipilih.</span>
+   </div>
+  </div>
+ </section>
+
+ <section id="t-keg" style="display:none">
+  <div class="card">
+   <h2>Jenis kegiatan</h2>
+   <div class="bar"><input id="nk" placeholder="Nama kegiatan baru" style="min-width:280px"><button class="pri" id="ak">Tambah</button></div>
+   <div class="tw"><table style="min-width:0"><thead><tr><th>Kegiatan</th><th style="width:170px"></th></tr></thead><tbody id="kg"></tbody></table></div>
+   <p class="mut">Mengubah nama tidak mengubah laporan yang sudah tersimpan.</p>
+  </div>
+ </section>
+</div>
+
+<div id="pv">
+ <div class="tb"><button id="pc">Tutup</button><b id="pi"></b><span class="sp"></span>
+  <button class="pri" id="gen">Generate PDF</button><button id="prt">Cetak</button></div>
+ <div id="sheets"></div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+// ===== KONFIGURASI (samakan dengan index.html) =====
+const SUPABASE_URL = 'https://qmqpqrqerhlxbbkxbghw.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcXBxcnFlcmhseGJia3hiZ2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NDQwMjEsImV4cCI6MjEwOTUyMDAyMX0.4aGnivWw_a-VenVSBiOW3ER_i9LwIz-J4QAURFY6U-w';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQVNQKjfZd9WfwTvyHtc3RxavTOcikTqr9Pe1o-60a_H7ZjvjRb6DDBamLqGCw8mZ-3w/exec';
+// ===================================================
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tok = sessionStorage.getItem('jejak_tok'), rows = [], sel = new Set(), keg = [];
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const tgl = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return +dd + ' ' + BLN[m - 1] + ' ' + y; };
+function toast(t, ms = 3500) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); }
+
+async function api(path, opt = {}) {
+  if (/XXXX|ISI_ANON_KEY/.test(SUPABASE_URL + SUPABASE_ANON_KEY)) throw new Error('SUPABASE_URL / ANON_KEY di admin.html belum diisi');
+  const h = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json', Prefer: 'return=representation', ...(opt.headers || {}) };
+  if (tok) h['X-Jejak-Token'] = tok;
+  let r;
+  try { r = await fetch(SUPABASE_URL.replace(/\/+$/, '') + path, { ...opt, headers: h }); }
+  catch (e) { console.error('fetch gagal:', e); throw new Error('Tidak bisa terhubung ke Supabase. Cek SUPABASE_URL di admin.html dan lihat Console (F12) untuk detailnya'); }
+  if (r.status === 401) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+  if (!r.ok) throw new Error((await r.text()) || r.status);
+  return r.status === 204 ? null : r.json();
+}
+function logout() { tok = null; sessionStorage.removeItem('jejak_tok'); $('#pv').style.display = 'none'; $('#app').style.display = 'none'; $('#login').style.display = 'block'; }
+$('#out').onclick = logout;
+$('#lg').onclick = async () => {
+  try {
+    const t = await api('/rest/v1/rpc/jejak_login', { method: 'POST', body: JSON.stringify({ p_username: $('#em').value.trim(), p_password: $('#pw').value }) });
+    if (!t) throw new Error('Username atau kata sandi salah');
+    tok = t; sessionStorage.setItem('jejak_tok', tok); start();
+  } catch (e) { toast(e.message); }
+};
+$('#pw').onkeydown = e => { if (e.key === 'Enter') $('#lg').click(); };
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('#t-lap').style.display = b.dataset.t === 'lap' ? '' : 'none'; $('#t-keg').style.display = b.dataset.t === 'keg' ? '' : 'none';
+});
+
+// ---------- Laporan ----------
+async function loadRows() {
+  try { rows = await api('/rest/v1/jejak_perjadin?select=*&order=created_at.desc'); sel = new Set([...sel].filter(id => rows.some(r => r.id === id))); draw(); fillDl(); }
+  catch (e) { $('#rows').innerHTML = '<tr><td colspan="7" style="color:var(--err)">Gagal memuat: ' + esc(e.message) + '</td></tr>'; }
+}
+const view = () => { const q = $('#q').value.toLowerCase(), s = $('#fs').value;
+  return rows.filter(r => (!s || r.status === s) && (!q || [r.nama_pelaksana, r.kelurahan, r.kecamatan, r.jenis_kegiatan, r.kegiatan, r.program].join(' ').toLowerCase().includes(q))); };
+function draw() {
+  const v = view();
+  $('#cnt').textContent = v.length + ' laporan';
+  $('#rows').innerHTML = v.map(r => `<tr><td class="c"><input type="checkbox" data-id="${r.id}" ${sel.has(r.id) ? 'checked' : ''} aria-label="Pilih"></td>
+   <td>${esc(tgl(r.jadwal_pelaksanaan))}</td><td>${esc(r.nama_pelaksana)}</td><td>${esc(r.jenis_tugas)} ${esc(r.jenis_kegiatan)}</td>
+   <td>${esc(r.kelurahan)}<div class="mut">Kec. ${esc(r.kecamatan)}</div></td>
+   <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td>
+   <td><span class="b ${r.status || 'Draft'}">${r.status || 'Draft'}</span></td></tr>`).join('') || '<tr><td colspan="7" class="mut">Belum ada laporan.</td></tr>';
+  $('#all').checked = v.length && v.every(r => sel.has(r.id));
+  $('#ns').textContent = '· ' + sel.size + ' dipilih';
+  ['sv', 'pvb'].forEach(i => $('#' + i).disabled = !sel.size);
+  const ch = rows.filter(r => sel.has(r.id)); // isi otomatis bila seragam
+  ['kegiatan', 'program', 'komponen'].forEach(k => { const u = [...new Set(ch.map(r => r[k] || ''))]; if (document.activeElement !== $('#f_' + k)) $('#f_' + k).value = u.length === 1 ? u[0] : ''; $('#f_' + k).placeholder = u.length > 1 ? 'Beragam' : ''; });
+}
+function fillDl() { ['kegiatan', 'program', 'komponen'].forEach(k => $('#dl_' + k).innerHTML = [...new Set(rows.map(r => r[k]).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')); }
+$('#rows').onchange = e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); draw(); };
+$('#all').onchange = e => { view().forEach(r => e.target.checked ? sel.add(r.id) : sel.delete(r.id)); draw(); };
+$('#q').oninput = $('#fs').onchange = draw;
+
+async function save() {
+  const b = { kegiatan: $('#f_kegiatan').value.trim() || null, program: $('#f_program').value.trim() || null, komponen: $('#f_komponen').value.trim() || null };
+  const ids = [...sel]; const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify(b) });
+  if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); draw(); fillDl();
+}
+$('#sv').onclick = async () => { try { await save(); toast('Tersimpan untuk ' + sel.size + ' laporan'); } catch (e) { toast('Gagal menyimpan: ' + e.message); } };
+
+// ---------- Preview / Generate / Cetak ----------
+const li = a => (Array.isArray(a) ? a : []).map(x => `<li>${esc(x)}</li>`).join('');
+function sheet(r) {
+  const jk = esc(r.jenis_kegiatan), jt = esc(r.jenis_tugas), kel = esc(r.kelurahan), kec = esc(r.kecamatan), t = esc(tgl(r.jadwal_pelaksanaan));
+  const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
+  const foto = (Array.isArray(r.dokumentasi) ? r.dokumentasi : []).map(d => `<img alt="${esc(d.file_name)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file_id)}&sz=w800">`).join('');
+  return `<div class="sheet"><h3>LAPORAN PERJALANAN DINAS</h3>
+<table class="ta"><tr><th colspan="4">A. DATA UMUM</th></tr>
+<tr><td width="20%">1. Nama Pelaksana</td><td width="30%">${esc(r.nama_pelaksana)}</td><td width="20%">4. Jadwal Pelaksanaan</td><td>${t}</td></tr>
+<tr><td>2. Kegiatan</td><td>${esc(r.kegiatan)}</td><td>5. Program yang membiayai</td><td>${esc(r.program)}</td></tr>
+<tr><td>3. Tujuan</td><td>${jt} ${jk}</td><td>6. Komponen</td><td>${esc(r.komponen)}</td></tr></table>
+<table><tr><th>B. URAIAN PEKERJAAN (RINGKASAN HASIL)</th></tr>
+<tr><td>1. Tujuan Utama Perjalanan Dinas:<div class="t">Pelaksanaan ${jt} ${jk} di ${lok}</div></td></tr>
+<tr><td>2. Kegiatan dilaksanakan di ${lok}:<div class="t">Tanggal berangkat : ${t}</div><div class="t">Tanggal pulang &nbsp;&nbsp;&nbsp;&nbsp;: ${t}</div></td></tr>
+<tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jk} ${esc(r.jumlah_sampel)} responden sampel ${jk} di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr>
+<tr><td>4. Permasalahan yang ditemui<ul>${li(r.permasalahan)}</ul></td></tr>
+<tr><td>5. Rekomendasi yang Disampaikan:<ul>${li(r.rekomendasi)}</ul></td></tr>
+<tr><td>6. Progress Kegiatan:<div class="t">Progres pelaksanaan ${jt} ${jk} telah selesai sebanyak ${esc(r.jumlah_sampel)} responden.</div></td></tr>
+<tr><td>7. Dokumentasi<div class="ph">${foto || '<span class="mut">Tidak ada foto</span>'}</div></td></tr>
+<tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr>
+<tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, ${esc(r.nama_pejabat)}</td></tr>
+<tr><th>D. LEGALITAS</th></tr>
+<tr><td style="padding:0"><table class="ttd"><tr><td>Mengetahui,<br>Kepala BPS Kota Parepare<br><br><br><br><br>Dian Ernawaty, S.ST., M.A.P.<br>NIP. 19850324 200801 2 002</td>
+<td>PELAKSANA TUGAS<br><br><br><br><br><br>${esc(r.nama_pelaksana)}</td></tr></table></td></tr></table></div>`;
+}
+let pvIds = [];
+$('#pvb').onclick = async () => {
+  try { await save(); } catch (e) { return toast('Gagal menyimpan: ' + e.message); }
+  const ch = rows.filter(r => sel.has(r.id));
+  const kurang = ch.filter(r => !r.kegiatan || !r.program || !r.komponen);
+  if (kurang.length) return toast('Isi Kegiatan, Program, dan Komponen dulu (' + kurang.length + ' laporan belum lengkap)');
+  pvIds = ch.map(r => r.id); $('#sheets').innerHTML = ch.map(sheet).join('');
+  $('#pi').textContent = ch.length + ' laporan'; $('#pv').style.display = 'block'; $('#pv').scrollTop = 0;
+};
+$('#pc').onclick = () => $('#pv').style.display = 'none';
+$('#prt').onclick = () => window.print();
+
+const str = v => v == null ? '' : String(v);
+const slug = s => str(s).trim().replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '');
+const fotoCache = new Map();
+
+function cropCover(src, w = 726, h = 504) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+      const ir = img.width / img.height, tr = w / h;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (ir > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
+      else { sh = img.width / tr; sy = (img.height - sh) / 2; }
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+      ctx.strokeStyle = '#888'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => rej(new Error('Gambar tidak bisa dibaca'));
+    img.src = src;
+  });
+}
+
+async function fetchFotoData(fileId) {
+  const id = str(fileId).trim();
+  if (!id) return { dataUrl: null, error: 'ID foto kosong' };
+  if (fotoCache.has(id)) return { dataUrl: fotoCache.get(id), error: null };
+  try {
+    const r = await fetch(APPS_SCRIPT_URL + '?id=' + encodeURIComponent(id), { credentials: 'omit' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const txt = await r.text();
+    let j;
+    try { j = JSON.parse(txt); } catch (_) { throw new Error('Apps Script tidak mengembalikan JSON (cek deploy Web App)'); }
+    if (!j.ok || !j.data) throw new Error(j.error || 'Respons foto tidak valid');
+    const mime = /^image\//i.test(j.mime || '') ? j.mime.split(';')[0].trim() : 'image/jpeg';
+    const rawUrl = 'data:' + mime + ';base64,' + j.data;
+    let dataUrl = rawUrl;
+    try { dataUrl = await cropCover(rawUrl); } catch (ce) {
+      if (!/^image\/(jpeg|png)$/i.test(mime)) throw ce;
+    }
+    fotoCache.set(id, dataUrl);
+    return { dataUrl, error: null };
+  } catch (e) {
+    console.warn('Gagal mengambil foto untuk PDF:', id, e);
+    return { dataUrl: null, error: e.message || String(e) };
+  }
+}
+
+async function preloadFotos(list, onProgress) {
+  const ids = [...new Set(list.flatMap(r => (Array.isArray(r.dokumentasi) ? r.dokumentasi : []).map(d => d && str(d.file_id).trim()).filter(Boolean)))];
+  let done = 0, missing = 0;
+  const map = new Map(), errs = new Map();
+  if (!ids.length) return { map, errs, missing };
+  const CONC = 4;
+  let idx = 0;
+  async function worker() {
+    while (idx < ids.length) {
+      const id = ids[idx++];
+      const res = await fetchFotoData(id);
+      if (res.dataUrl) map.set(id, res.dataUrl);
+      else { missing++; errs.set(id, res.error || 'Gagal dimuat'); }
+      done++;
+      if (onProgress) onProgress(done, ids.length);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(CONC, ids.length) }, worker));
+  return { map, errs, missing };
+}
+
+function pdfFileName(list) {
+  if (list.length === 1) {
+    const r = list[0];
+    return `Laporan_Perjadin_${slug(r.nama_pelaksana) || 'JEJAK'}_${r.jadwal_pelaksanaan || 'dok'}.pdf`;
+  }
+  return `Laporan_Perjadin_${list.length}_laporan_${new Date().toISOString().slice(0, 10)}.pdf`;
+}
+
+function buildPdfDoc(list, fotoMap, fotoErrs = new Map()) {
+  const boxLayout = {
+    hLineWidth: () => 0.8, vLineWidth: () => 0.8,
+    hLineColor: () => '#000', vLineColor: () => '#000',
+    paddingLeft: () => 6, paddingRight: () => 6, paddingTop: () => 4.5, paddingBottom: () => 4.5
+  };
+  const outerZeroLayout = {
+    hLineWidth: () => 0.8, vLineWidth: () => 0.8,
+    hLineColor: () => '#000', vLineColor: () => '#000',
+    paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
+  };
+  const innerSplitLayout = {
+    hLineWidth: (i, n) => (i === 0 || i === n.table.body.length) ? 0 : 0.8,
+    vLineWidth: () => 0,
+    hLineColor: () => '#000',
+    paddingLeft: () => 6, paddingRight: () => 6, paddingTop: () => 4.5, paddingBottom: () => 4.5
+  };
+  const noPadNoBorder = {
+    hLineWidth: () => 0, vLineWidth: () => 0,
+    paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
+  };
+  const ulBlock = items => {
+    const clean = (Array.isArray(items) ? items : []).map(x => str(x).trim()).filter(Boolean);
+    if (!clean.length) return { text: '-', margin: [16, 2, 0, 0] };
+    return { ul: clean.map(x => ({ text: x, alignment: 'justify', margin: [0, 1, 0, 1] })), margin: [14, 3, 0, 2] };
+  };
+  const cell = body => ({ ...body, margin: [6, 4.5, 6, 4.5] });
+
+  const content = [];
+  list.forEach((r, idx) => {
+    const jk = str(r.jenis_kegiatan), jt = str(r.jenis_tugas), kel = str(r.kelurahan), kec = str(r.kecamatan), t = tgl(r.jadwal_pelaksanaan);
+    const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
+    const hasilItems = [`Telah dilaksanakan ${jk} ${str(r.jumlah_sampel)} responden sampel ${jk} di ${lok}.`, ...(Array.isArray(r.hasil_kegiatan) ? r.hasil_kegiatan : [])];
+
+    const dokList = Array.isArray(r.dokumentasi) ? r.dokumentasi : [];
+    let fotoBlock;
+    if (!dokList.length) {
+      fotoBlock = { text: 'Tidak ada foto', color: '#5f6075', fontSize: 10, margin: [0, 4, 0, 2] };
+    } else {
+      const photoRows = [];
+      for (let i = 0; i < dokList.length; i += 2) {
+        const makeCell = d => {
+          if (!d) return '';
+          const fid = str(d.file_id).trim();
+          const img = fid && fotoMap.get(fid);
+          if (img) return { image: img, width: 242, height: 168 };
+          const reason = (fid && fotoErrs.get(fid)) ? '\n(' + fotoErrs.get(fid) + ')' : '';
+          return {
+            table: { widths: ['*'], body: [[{ text: 'Foto tidak dapat dimuat:\n' + str(d.file_name || fid) + reason, color: '#5f6075', fontSize: 9, alignment: 'center', margin: [8, 58, 8, 58] }]] },
+            layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#888', vLineColor: () => '#888' }
+          };
+        };
+        photoRows.push([makeCell(dokList[i]), '', makeCell(dokList[i + 1])]);
+      }
+      fotoBlock = {
+        margin: [0, 5, 0, 2],
+        layout: { ...noPadNoBorder, paddingBottom: (i, n) => i < n.table.body.length - 1 ? 6 : 0 },
+        table: { widths: [242, 8, 242], dontBreakRows: true, body: photoRows }
+      };
+    }
+
+    content.push(
+      { text: 'LAPORAN PERJALANAN DINAS', alignment: 'center', fontSize: 12, margin: [0, 0, 0, 8], pageBreak: idx > 0 ? 'before' : undefined },
+      {
+        margin: [0, 0, 0, 14],
+        layout: boxLayout,
+        table: {
+          widths: ['20%', '30%', '20%', '30%'],
+          dontBreakRows: true,
+          body: [
+            [{ text: 'A. DATA UMUM', colSpan: 4, alignment: 'center' }, {}, {}, {}],
+            ['1. Nama Pelaksana', str(r.nama_pelaksana), '4. Jadwal Pelaksanaan', t],
+            ['2. Kegiatan', str(r.kegiatan), '5. Program yang membiayai', str(r.program)],
+            ['3. Tujuan', `${jt} ${jk}`.trim(), '6. Komponen', str(r.komponen)]
+          ]
+        }
+      },
+      {
+        layout: outerZeroLayout,
+        table: {
+          widths: ['*'],
+          dontBreakRows: true,
+          body: [
+            [cell({ text: 'B. URAIAN PEKERJAAN (RINGKASAN HASIL)', alignment: 'center' })],
+            [cell({ stack: ['1. Tujuan Utama Perjalanan Dinas:', { text: `Pelaksanaan ${jt} ${jk} di ${lok}`, margin: [16, 2, 0, 0] }] })],
+            [cell({ stack: [
+              `2. Kegiatan dilaksanakan di ${lok}:`,
+              { margin: [16, 2, 0, 0], layout: noPadNoBorder, table: { widths: [95, '*'], body: [['Tanggal berangkat', `: ${t}`], ['Tanggal pulang', `: ${t}`]] } }
+            ] })],
+            [cell({ stack: ['3. Hasil Kegiatan:', ulBlock(hasilItems)] })],
+            [cell({ stack: ['4. Permasalahan yang ditemui', ulBlock(r.permasalahan)] })],
+            [cell({ stack: ['5. Rekomendasi yang Disampaikan:', ulBlock(r.rekomendasi)] })],
+            [cell({ stack: ['6. Progress Kegiatan:', { text: `Progres pelaksanaan ${jt} ${jk} telah selesai sebanyak ${str(r.jumlah_sampel)} responden.`, margin: [16, 2, 0, 0] }] })],
+            [cell({ stack: ['7. Dokumentasi', fotoBlock] })],
+            [{
+              layout: innerSplitLayout,
+              table: {
+                widths: ['*'],
+                dontBreakRows: true,
+                body: [
+                  [{ text: 'C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI', alignment: 'center' }],
+                  [{ text: `${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat)}`, alignment: 'center' }]
+                ]
+              }
+            }],
+            [{
+              layout: innerSplitLayout,
+              table: {
+                widths: ['*'],
+                dontBreakRows: true,
+                body: [
+                  [{ text: 'D. LEGALITAS', alignment: 'center' }],
+                  [{
+                    layout: noPadNoBorder,
+                    table: {
+                      widths: ['50%', '50%'],
+                      body: [[
+                        { text: 'Mengetahui,\nKepala BPS Kota Parepare\n\n\n\n\nDian Ernawaty, S.ST., M.A.P.\nNIP. 19850324 200801 2 002', alignment: 'center', margin: [0, 2, 0, 2] },
+                        { text: `PELAKSANA TUGAS\n\n\n\n\n\n${str(r.nama_pelaksana)}`, alignment: 'center', margin: [0, 2, 0, 2] }
+                      ]]
+                    }
+                  }]
+                ]
+              }
+            }]
+          ]
+        }
+      }
+    );
+  });
+
+  return {
+    pageSize: 'A4',
+    pageMargins: [42.5, 42.5, 42.5, 42.5],
+    defaultStyle: { font: 'Roboto', fontSize: 11, lineHeight: 1.3, color: '#000' },
+    content
+  };
+}
+
+$('#gen').onclick = async () => {
+  const btn = $('#gen');
+  if (!window.pdfMake) return toast('Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  const ch = pvIds.map(id => rows.find(r => r.id === id)).filter(Boolean);
+  if (!ch.length) return toast('Tidak ada laporan untuk di-generate.');
+  btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+  try {
+    const { map: fotoMap, errs: fotoErrs, missing } = await preloadFotos(ch, (done, total) => {
+      btn.textContent = `Memuat foto (${done}/${total})…`;
+    });
+    btn.textContent = 'Membuat PDF…';
+    const docDef = buildPdfDoc(ch, fotoMap, fotoErrs);
+    const blob = await new Promise((resolve, reject) => {
+      try { pdfMake.createPdf(docDef).getBlob(resolve); } catch (err) { reject(err); }
+    });
+    const now = new Date().toISOString();
+    const res = await api('/rest/v1/jejak_perjadin?id=in.(' + pvIds.join(',') + ')', { method: 'PATCH', body: JSON.stringify({ status: 'Generated', generated_at: now }) });
+    if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+    rows.forEach(r => { if (pvIds.includes(r.id)) { r.status = 'Generated'; r.generated_at = now; } }); draw();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = pdfFileName(ch);
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    if (missing) {
+      const firstErr = [...fotoErrs.values()][0] || 'tidak diketahui';
+      toast(`PDF diunduh & ditandai Generated, namun ${missing} foto gagal dimuat: ${firstErr}`, 8000);
+    } else {
+      toast('PDF berhasil diunduh & laporan ditandai Generated.');
+    }
+  } catch (e) { toast('Gagal generate: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Generate PDF'; }
+};
+
+// ---------- Jenis kegiatan ----------
+async function loadKeg() {
+  try { keg = (await api('/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc')).map(x => x.kegiatan); } catch (e) { return toast('Gagal memuat kegiatan: ' + e.message); }
+  $('#kg').innerHTML = keg.map((k, i) => `<tr><td>${esc(k)}</td><td><button data-e="${i}">Ubah</button> <button class="dng" data-d="${i}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="2" class="mut">Belum ada kegiatan.</td></tr>';
+}
+const kq = k => '/rest/v1/jejak_master_kegiatan?kegiatan=eq.' + encodeURIComponent(k);
+$('#ak').onclick = async () => { const v = $('#nk').value.trim(); if (!v) return toast('Isi nama kegiatan');
+  if (keg.some(k => k.toLowerCase() === v.toLowerCase())) return toast('Kegiatan sudah ada');
+  try { await api('/rest/v1/jejak_master_kegiatan', { method: 'POST', body: JSON.stringify({ kegiatan: v }) }); $('#nk').value = ''; loadKeg(); } catch (e) { toast('Gagal: ' + e.message); } };
+$('#kg').onclick = async e => {
+  const ed = e.target.dataset.e, dl = e.target.dataset.d;
+  try {
+    if (ed != null) { const n = (prompt('Ubah nama kegiatan:', keg[ed]) || '').trim(); if (n && n !== keg[ed]) { await api(kq(keg[ed]), { method: 'PATCH', body: JSON.stringify({ kegiatan: n }) }); loadKeg(); } }
+    if (dl != null && confirm('Hapus kegiatan "' + keg[dl] + '"?')) { await api(kq(keg[dl]), { method: 'DELETE' }); loadKeg(); }
+  } catch (er) { toast('Gagal: ' + er.message); }
+};
+
+async function start() {
+  try { if (!(await api('/rest/v1/rpc/jejak_is_admin', { method: 'POST', body: '{}' }))) throw 0; } catch (e) { return logout(); }
+  $('#login').style.display = 'none'; $('#app').style.display = 'block'; loadRows(); loadKeg();
+}
+tok ? start() : logout();
+</script>
+</body>
+</html>
