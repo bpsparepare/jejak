@@ -27,10 +27,13 @@ legend{font:600 1.15rem Outfit,sans-serif;color:var(--p2);padding:0 10px;margin-
 label{display:block;font-weight:600;font-size:.9rem;margin-bottom:6px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.18)}
-.row{display:flex;gap:10px;margin-bottom:10px}.row textarea{min-height:68px}
+.row{display:flex;gap:10px;margin-bottom:10px}.row .cell{flex:1;min-width:0}.row textarea{min-height:68px;display:block}
 button{font:600 .92rem Inter,sans-serif;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--p);outline-offset:2px}
 .x{align-self:flex-start;color:var(--err)}.x:disabled{opacity:.35;cursor:not-allowed}
+.ico{width:42px;height:42px;padding:0;display:inline-grid;place-items:center;flex:none}
+.x.ico:not(:disabled):hover{background:#fdeceb;border-color:#f5b7b1}
+.add.ico:hover{background:rgba(108,92,231,.08);border-color:var(--p)}
 .no{flex:none;width:34px;height:34px;margin-top:6px;border-radius:50%;background:var(--p);color:#fff;font:600 .9rem Outfit,sans-serif;display:grid;place-items:center}
 .req{font-style:normal;font-weight:500;font-size:.8rem;color:var(--mut);margin-left:6px}
 input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px rgba(192,38,30,.14)}
@@ -47,6 +50,24 @@ input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px r
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .rq{color:var(--err)}
 .err{display:block;color:var(--err);font-size:.85rem;font-weight:500;margin-top:5px}
+.warn{display:none;color:var(--err);font-size:.85rem;font-weight:500;margin-top:5px}.warn.on{display:block}
+.unit{position:relative;display:flex;align-items:center}.unit input{padding-right:40px}.unit span{position:absolute;right:14px;color:var(--mut);font-weight:600;pointer-events:none}
+.rtrw{display:flex;align-items:center;gap:8px}.rtrw span{font-weight:600;font-size:.9rem;color:var(--mut);flex:none}.rtrw input{text-align:center;min-width:0}
+#pop{position:fixed;inset:0;background:rgba(11,11,20,.48);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:100}
+#pop.on{display:grid}
+#pop .box{width:100%;max-width:390px;background:#fff;border-radius:24px;padding:30px 26px;text-align:center;box-shadow:0 24px 60px rgba(11,11,20,.28)}
+#pop .ic{width:62px;height:62px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center}
+#pop .ic.ld{background:#f0edfd}
+#pop .ic.ok{background:#e4f6ec;color:var(--ok)}
+#pop .ic.er{background:#fdeceb;color:var(--err)}
+#pop .spn{width:30px;height:30px;border:3.5px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#pop h3{font:600 1.25rem/1.3 Outfit,sans-serif;margin:0 0 8px}
+#pop p{color:var(--mut);font-size:.94rem;margin:0}
+#pop .pbar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:18px 0 0;display:none}
+#pop .pbar i{display:block;height:100%;width:0;background:var(--p);border-radius:99px;transition:width .25s}
+#pop .pid{margin-top:12px;padding:8px 12px;background:#f4f0fd;border-radius:10px;font:500 .8rem ui-monospace,Consolas,monospace;color:var(--p2);word-break:break-all;display:none}
+#pop .act{margin-top:20px;width:100%;padding:13px 20px;display:none}
 </style>
 </head>
 <body>
@@ -59,7 +80,7 @@ input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px r
  </nav>
 
 <main id="form">
-<h2>Laporan Perjalanan Dinas</h2>
+<h2>Laporan Translok dan Perjadin BPS Kota Parepare</h2>
 <p class="sub">Isi data kegiatan, unggah foto dokumentasi, lalu kirim. Semua isian bertanda * wajib diisi.</p>
 <form id="frm" novalidate>
 <fieldset class="sec"><legend>Pelaksanaan</legend><div class="g">
@@ -68,26 +89,29 @@ input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px r
 <div><label for="jenis_tugas">Jenis tugas</label><select id="jenis_tugas" required><option value="">Pilih…</option><option>Pemutakhiran</option><option>Pendataan</option><option>Pengawasan</option></select></div>
 <div class="f"><label for="jenis_kegiatan">Jenis kegiatan</label><select id="jenis_kegiatan" required><option value="">Memuat daftar kegiatan…</option></select></div>
 <div><label for="jumlah_sampel">Jumlah sampel</label><input type="number" id="jumlah_sampel" min="0" inputmode="numeric"></div>
+<div><label for="persentase">Persentase sampel terselesaikan</label><div class="unit"><input type="number" id="persentase" min="0" max="100" step="any" inputmode="decimal" placeholder="0–100"><span>%</span></div></div>
 </div></fieldset>
 
 <fieldset class="sec"><legend>Lokasi dan pejabat yang ditemui</legend><div class="g">
 <div><label for="kecamatan">Kecamatan</label><select id="kecamatan" required><option value="">Pilih kecamatan…</option></select></div>
 <div><label for="kelurahan">Kelurahan</label><select id="kelurahan" required disabled><option value="">Pilih kecamatan dulu…</option></select></div>
+<div><label for="rt">RT / RW</label><div class="rtrw" id="rtrwBox"><span>RT</span><input id="rt" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="001" aria-label="Nomor RT"><span>RW</span><input id="rw" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="002" aria-label="Nomor RW"></div><small class="warn" id="rtrwWarn" role="alert"></small><p class="hint" id="rtrwHint">Format: RT xxx RW xxx (RT 001–005, RW 001–015)</p></div>
+<div><label for="kode_sub_sls">Kode Sub-SLS</label><input id="kode_sub_sls" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="2 digit angka"><p class="hint" id="slsHint">0/2 digit</p></div>
 <div class="f"><label for="jabatan_kelurahan">Jabatan pejabat</label><select id="jabatan_kelurahan" required><option value="">Pilih jabatan…</option><option>Lurah</option><option>Sekretaris Lurah</option><option>Kasi Pelayanan Umum dan Pemberdayaan Masyarakat</option><option>Kepala Seksi Kesejahteraan Rakyat</option><option>Kepala Seksi Pemerintahan</option><option>Staf Kelurahan</option><option value="__lainnya__">Lainnya (ketik sendiri)…</option></select><input id="jabatan_lainnya" placeholder="Ketik jabatan pejabat…" style="display:none;margin-top:10px" aria-label="Jabatan pejabat lainnya"></div>
 <div><label for="nama_pejabat">Nama pejabat</label><input id="nama_pejabat"></div>
 <div><label for="nip_pejabat">NIP pejabat</label><input id="nip_pejabat" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="18 digit angka"><p class="hint" id="nipHint">0/18 digit</p></div>
 </div></fieldset>
 
 <fieldset class="sec"><legend>Isi laporan</legend>
-<label>Hasil kegiatan <em class="req">wajib, minimal 1 butir</em></label><div class="list" data-k="hasil_kegiatan"></div><button type="button" class="add" data-add="hasil_kegiatan">Tambah hasil kegiatan</button>
-<label style="margin-top:22px">Permasalahan <em class="req">wajib, minimal 1 butir</em></label><div class="list" data-k="permasalahan"></div><button type="button" class="add" data-add="permasalahan">Tambah permasalahan</button>
-<label style="margin-top:22px">Rekomendasi <em class="req">wajib, minimal 1 butir</em></label><div class="list" data-k="rekomendasi"></div><button type="button" class="add" data-add="rekomendasi">Tambah rekomendasi</button>
+<label>Hasil kegiatan <em class="req">opsional</em></label><div class="list" data-k="hasil_kegiatan"></div><button type="button" class="add" data-add="hasil_kegiatan">Tambah hasil kegiatan</button>
+<label style="margin-top:22px">Permasalahan <em class="req">wajib, minimal 1 butir</em></label><div class="list" data-k="permasalahan"></div><button type="button" class="add ico" data-add="permasalahan" aria-label="Tambah permasalahan" title="Tambah permasalahan"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+<label style="margin-top:22px">Rekomendasi <em class="req">wajib, minimal 1 butir</em></label><div class="list" data-k="rekomendasi"></div><button type="button" class="add ico" data-add="rekomendasi" aria-label="Tambah rekomendasi" title="Tambah rekomendasi"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
 </fieldset>
 
 <fieldset class="sec"><legend>Dokumentasi</legend>
 <label for="foto">Foto kegiatan</label>
 <input type="file" id="foto" accept="image/*" multiple>
-<p class="hint">Foto dikecilkan otomatis dan diunggah ke Google Drive dengan nama: pelaksana_tanggal_kelurahan_id.</p>
+<p class="hint">Unggah foto dalam format JPEG/JPG/PNG</p>
 <div id="prev"></div></fieldset>
 
 <button class="btn go" id="go" type="submit">Kirim laporan</button>
@@ -95,6 +119,16 @@ input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px r
 <div id="msg" role="status"></div>
 </form>
 </main>
+</div>
+<div id="pop" role="dialog" aria-modal="true" aria-labelledby="popT">
+ <div class="box">
+  <div class="ic ld" id="popIc"></div>
+  <h3 id="popT">Mengirim laporan…</h3>
+  <p id="popD">Mohon tunggu, jangan tutup halaman ini.</p>
+  <div class="pbar" id="popBar"><i></i></div>
+  <div class="pid" id="popId"></div>
+  <button type="button" class="btn act" id="popOk">Selesai</button>
+ </div>
 </div>
 <script>
 // ===== KONFIGURASI: isi sebelum dipakai =====
@@ -150,6 +184,29 @@ function rapikanNama(raw) {
   }).join(' ');
 }
 // END_NAMA
+// ---- Rapikan kalimat (kapital awal kalimat & setelah titik/tanda baca, jaga singkatan/akronim) ----
+const AKRONIM = new Set(['BPS','RT','RW','SLS','KTP','KK','NIK','NIP','PPL','PML','CAPI','PAPI','GPS','HP','WA','SMS','UMKM','BUMN','BUMD','ASN','PNS','TNI','POLRI','DIPA','PDF','SHK','SHP','SHPB','VHTS','VHTL','SUSENAS','SAKERNAS','SERUTI']);
+const SINGKAT = /^(?:mis|cth|no|jl|jln|kec|kel|kab|prov|dr|drs|dra|ir|h|hj|prof|bpk|sdr|sdri|tgl|thn|bln|hal|dkk|dsb|dll|s\.d|a\.n|u\.p|d\.a)$/i;
+function rapikanKalimat(raw) {
+  let s = raw.replace(/\r\n?/g, '\n').split('\n').map(l => l.replace(/[ \t]+/g, ' ').trim()).join('\n').trim();
+  if (!s) return '';
+  const letters = s.match(/\p{L}/gu) || [], uppers = s.match(/\p{Lu}/gu) || [];
+  if (letters.length >= 6 && uppers.length / letters.length > 0.8) {
+    s = s.toLowerCase().replace(/\b([a-z]{2,})\b/g, w => AKRONIM.has(w.toUpperCase()) ? w.toUpperCase() : w);
+  }
+  s = s.replace(/\s+([.,!?;:])/g, '$1');
+  s = s.replace(/([.!?])(\p{L})/gu, (m, p, ch, off, str) => {
+    const prev = str.slice(Math.max(0, off - 6), off);
+    if (p === '.' && /(?:^|\s)[a-zA-Z]$/i.test(prev)) return m;
+    return p + ' ' + ch;
+  });
+  s = s.replace(/(^|\n)([^\p{L}]*)(\p{L})/gu, (_, pre, sym, ch) => pre + sym + ch.toUpperCase());
+  s = s.replace(/(\b[\p{L}.]*?)([.!?]+)(\s+[^\p{L}\n]*)(\p{L})/gu, (m, word, punc, gap, ch) => {
+    if (punc === '.' && SINGKAT.test(word)) return m;
+    return word + punc + gap + ch.toUpperCase();
+  });
+  return s;
+}
 const $ = s => document.querySelector(s);
 const fotos = [];
 
@@ -160,18 +217,38 @@ function renumber(k) {
   rows.forEach((r, i) => {
     r.querySelector('.no').textContent = i + 1;
     r.querySelector('textarea').setAttribute('aria-label', LBL[k] + ' nomor ' + (i + 1));
-    r.querySelector('.x').disabled = rows.length === 1;
+    r.querySelector('.x').disabled = k !== 'hasil_kegiatan' && rows.length === 1;
   });
 }
+const PH = {
+  permasalahan: 'Deskripsikan permasalahan yang ditemukan di lapangan',
+  rekomendasi: 'Tuliskan rekomendasi tindak lanjut atas permasalahan di lapangan'
+};
+function checkItemWarn(k, ta, strict = false) {
+  if (k === 'hasil_kegiatan') return false;
+  const w = ta.nextElementSibling, raw = ta.value.trim();
+  const bad = raw && isIsianKosong(raw) && (strict || raw.length >= 3 || /^[^\p{L}\p{N}\s]+$/u.test(raw));
+  ta.classList.toggle('bad', !!bad);
+  if (w && w.classList.contains('warn')) {
+    w.textContent = bad ? LBL[k] + ' tidak boleh diisi "-", "Tidak ada", "Tidak ada masalah", atau sejenisnya.' : '';
+    w.classList.toggle('on', !!bad);
+  }
+  return !!bad;
+}
+const TRASH_ICO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 function addItem(k, v = '') {
   const r = document.createElement('div'); r.className = 'row';
-  r.innerHTML = '<span class="no"></span><textarea></textarea><button type="button" class="x" aria-label="Hapus butir">Hapus</button>';
-  r.querySelector('textarea').value = v;
-  r.querySelector('textarea').oninput = e => e.target.classList.remove('bad');
+  const useIco = k === 'permasalahan' || k === 'rekomendasi';
+  r.innerHTML = '<span class="no"></span><div class="cell"><textarea></textarea><small class="warn" role="alert"></small></div><button type="button" class="x' + (useIco ? ' ico' : '') + '" aria-label="Hapus butir" title="Hapus">' + (useIco ? TRASH_ICO : 'Hapus') + '</button>';
+  const ta = r.querySelector('textarea');
+  ta.value = v;
+  if (PH[k]) ta.placeholder = PH[k];
+  ta.oninput = () => { if (k === 'hasil_kegiatan') ta.classList.remove('bad'); else checkItemWarn(k, ta, false); };
+  ta.onblur = () => { if (useIco && ta.value.trim()) ta.value = rapikanKalimat(ta.value); checkItemWarn(k, ta, true); };
   r.querySelector('.x').onclick = () => { r.remove(); renumber(k); };
   listEl(k).append(r); renumber(k);
 }
-document.querySelectorAll('[data-add]').forEach(b => { addItem(b.dataset.add); b.onclick = () => { addItem(b.dataset.add); listEl(b.dataset.add).lastChild.querySelector('textarea').focus(); }; });
+document.querySelectorAll('[data-add]').forEach(b => { if (b.dataset.add !== 'hasil_kegiatan') addItem(b.dataset.add); b.onclick = () => { addItem(b.dataset.add); listEl(b.dataset.add).lastChild.querySelector('textarea').focus(); }; });
 const getList = k => [...document.querySelectorAll('.list[data-k="' + k + '"] textarea')].map(t => t.value.trim()).filter(Boolean);
 
 
@@ -181,7 +258,9 @@ async function loadKegiatan() {
   let why = '';
   try {
     if (/XXXX|ISI_ANON_KEY/.test(SUPABASE_URL + SUPABASE_ANON_KEY)) { why = 'SUPABASE_URL / ANON_KEY belum diisi di index.html'; throw new Error(why); }
-    const r = await fetch(SUPABASE_URL + '/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc', { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY } });
+    const hdr = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY };
+    let r = await fetch(SUPABASE_URL + '/rest/v1/jejak_master_kegiatan?select=kegiatan&aktif=eq.true&order=kegiatan.asc', { headers: hdr });
+    if (r.status === 400) r = await fetch(SUPABASE_URL + '/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc', { headers: hdr });
     if (!r.ok) {
       const body = await r.text(); console.error('Supabase', r.status, body);
       why = r.status === 401 ? 'anon key salah' : r.status === 404 ? 'tabel atau kolom "kegiatan" tidak ditemukan' : r.status === 400 ? 'kolom "kegiatan" tidak ada' : 'kode ' + r.status;
@@ -204,8 +283,51 @@ loadKegiatan();
 const nipUpdate = () => { const n = $('#nip_pejabat'); n.value = n.value.replace(/\D/g, '').slice(0, 18); $('#nipHint').textContent = n.value.length + '/18 digit'; };
 $('#nip_pejabat').addEventListener('input', nipUpdate);
 
+const slsUpdate = () => { const s = $('#kode_sub_sls'); s.value = s.value.replace(/\D/g, '').slice(0, 2); $('#slsHint').textContent = s.value.length + '/2 digit'; };
+$('#kode_sub_sls').addEventListener('input', slsUpdate);
+
+const rtEl = $('#rt'), rwEl = $('#rw'), rtrwWarn = $('#rtrwWarn');
+const MAX_RT = 5, MAX_RW = 15;
+const isRtRwBad = (val, max, strict = false) => {
+  if (!val) return false;
+  const n = Number(val);
+  return n > max || (n < 1 && (strict || val.length === 3));
+};
+const rtrwUpdate = (pad = false) => {
+  [rtEl, rwEl].forEach(el => {
+    el.value = el.value.replace(/\D/g, '').slice(0, 3);
+    if (pad && el.value) el.value = el.value.padStart(3, '0');
+  });
+  const rt = rtEl.value, rw = rwEl.value;
+  const rtBad = isRtRwBad(rt, MAX_RT, pad);
+  const rwBad = isRtRwBad(rw, MAX_RW, pad);
+  const bad = rtBad || rwBad;
+  rtEl.classList.toggle('bad', rtBad);
+  rwEl.classList.toggle('bad', rwBad);
+  rtrwWarn.textContent = bad ? 'RT/RW tidak valid. Mohon perbaiki isian' : '';
+  rtrwWarn.classList.toggle('on', bad);
+  $('#rtrwHint').textContent = (rt && rw) ? 'Format: RT ' + rt.padStart(3, '0') + ' RW ' + rw.padStart(3, '0') : 'Format: RT xxx RW xxx (RT 001–005, RW 001–015)';
+};
+const getRtRw = () => 'RT ' + rtEl.value.trim().padStart(3, '0') + ' RW ' + rwEl.value.trim().padStart(3, '0');
+[rtEl, rwEl].forEach(el => {
+  el.addEventListener('input', () => rtrwUpdate(false));
+  el.addEventListener('blur', () => rtrwUpdate(true));
+});
+
+const JAB_LOWER = new Set(['dan', 'atau', 'di', 'ke', 'dari', 'pada', 'yang', 'untuk', 'serta']);
+function rapikanJabatan(raw) {
+  const s = raw.replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  return s.split(' ').map((w, i) => w.split('/').map((part, pi) => {
+    const clean = part.replace(/[^\p{L}]/gu, '');
+    if (AKRONIM.has(clean.toUpperCase())) return part.toUpperCase();
+    if (i > 0 && pi === 0 && JAB_LOWER.has(part.toLowerCase())) return part.toLowerCase();
+    return cap(part);
+  }).join('/')).join(' ');
+}
+
 const selJab = $('#jabatan_kelurahan'), inpJab = $('#jabatan_lainnya');
-const getJabatan = () => selJab.value === '__lainnya__' ? inpJab.value.trim() : selJab.value.trim();
+const getJabatan = () => selJab.value === '__lainnya__' ? rapikanJabatan(inpJab.value) : selJab.value.trim();
 function updateJabatan() {
   const lain = selJab.value === '__lainnya__';
   inpJab.style.display = lain ? '' : 'none';
@@ -213,35 +335,83 @@ function updateJabatan() {
   if (!lain) { inpJab.value = ''; clearErr(inpJab); }
 }
 selJab.addEventListener('change', () => { updateJabatan(); if (selJab.value === '__lainnya__') inpJab.focus(); });
+inpJab.addEventListener('blur', () => { if (inpJab.value.trim()) inpJab.value = rapikanJabatan(inpJab.value); });
 
-const WAJIB = [['nama_pelaksana','Nama pelaksana'],['jadwal_pelaksanaan','Tanggal pelaksanaan'],['jenis_tugas','Jenis tugas'],['jenis_kegiatan','Jenis kegiatan'],['jumlah_sampel','Jumlah sampel'],['kecamatan','Kecamatan'],['kelurahan','Kelurahan'],['jabatan_kelurahan','Jabatan pejabat'],['nama_pejabat','Nama pejabat'],['nip_pejabat','NIP pejabat']];
-[...WAJIB.map(w => w[0]), 'foto'].forEach(id => { const l = document.querySelector('label[for="' + id + '"]'); if (l) l.insertAdjacentHTML('beforeend', ' <span class="rq" aria-hidden="true">*</span>'); });
+const WAJIB = [['nama_pelaksana','Nama pelaksana'],['jadwal_pelaksanaan','Tanggal pelaksanaan'],['jenis_tugas','Jenis tugas'],['jenis_kegiatan','Jenis kegiatan'],['jumlah_sampel','Jumlah sampel'],['persentase','Persentase sampel terselesaikan'],['kecamatan','Kecamatan'],['kelurahan','Kelurahan'],['kode_sub_sls','Kode Sub-SLS'],['jabatan_kelurahan','Jabatan pejabat'],['nama_pejabat','Nama pejabat'],['nip_pejabat','NIP pejabat']];
+[...WAJIB.map(w => w[0]), 'rt', 'foto'].forEach(id => { const l = document.querySelector('label[for="' + id + '"]'); if (l) l.insertAdjacentHTML('beforeend', ' <span class="rq" aria-hidden="true">*</span>'); });
 function clearErr(el) {
+  const host = el.closest('.unit, .rtrw') || el;
   el.classList.remove('bad');
-  if (el.classList.contains('list')) el.querySelectorAll('textarea.bad').forEach(t => t.classList.remove('bad'));
-  const n = el.nextElementSibling; if (n && n.classList.contains('err')) n.remove();
+  host.classList.remove('bad');
+  if (host.classList.contains('list') || host.classList.contains('unit') || host.classList.contains('rtrw')) {
+    host.querySelectorAll('input.bad, textarea.bad').forEach(t => {
+      if (t === rtEl && isRtRwBad(t.value, MAX_RT, false)) return;
+      if (t === rwEl && isRtRwBad(t.value, MAX_RW, false)) return;
+      if (!(t.nextElementSibling && t.nextElementSibling.classList.contains('on'))) t.classList.remove('bad');
+    });
+  }
+  const n = host.nextElementSibling; if (n && n.classList.contains('err')) n.remove();
 }
 function setErr(el, t) {
   clearErr(el); el.classList.add('bad');
-  const m = document.createElement('small'); m.className = 'err'; m.textContent = t; el.insertAdjacentElement('afterend', m);
+  const host = el.closest('.unit, .rtrw') || el;
+  const m = document.createElement('small'); m.className = 'err'; m.textContent = t; host.insertAdjacentElement('afterend', m);
 }
-['input', 'change'].forEach(ev => $('#frm').addEventListener(ev, e => clearErr(e.target.closest('.list') || e.target)));
+['input', 'change'].forEach(ev => $('#frm').addEventListener(ev, e => clearErr(e.target.closest('.list, .unit, .rtrw') || e.target)));
+function isIsianKosong(raw) {
+  const s = raw.trim().toLowerCase();
+  if (!s) return true;
+  const norm = s.replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!norm || norm.length < 3) return true;
+  const neg = '(?:tidak|tdk|tak|tiada|ga|gak|ngga|nggak|ndak|nda|belum|blm|tanpa)';
+  const ada = '(?:ada|ditemukan|terdapat|memiliki|punya)';
+  const obj = '(?:permasalahan|masalah|kendala|hambatan|keluhan|rekomendasi|saran|catatan|usulan|masukan|tambahan)';
+  const tail = '(?:\\s+(?:apa\\s*apa|apapun|lagi|(?:yang|yg)?\\s*(?:berarti|ditemukan|dihadapi|terjadi|signifikan|sama\\s+sekali|di\\s*lapangan|saat\\s+ini|untuk\\s+saat\\s+ini)))*';
+  const re = new RegExp(
+    '^(?:' +
+      '(?:nihil|kosong|none|null|n\\s*a|tidak|tdk|no|strip)' +
+      '|' + neg + '(?:\\s+' + ada + ')?(?:\\s+' + obj + ')?' + tail +
+      '|' + obj + '\\s+(?:' + neg + '(?:\\s+ada)?|nihil|kosong)' + tail +
+    ')$'
+  );
+  return re.test(norm);
+}
 function validateAll() {
   const bad = [];
   const fail = (el, t, focusEl) => { setErr(el, t); bad.push(focusEl || el); };
   ['nama_pelaksana', 'nama_pejabat'].forEach(id => { $('#' + id).value = rapikanNama($('#' + id).value); });
-  nipUpdate();
+  nipUpdate(); slsUpdate(); rtrwUpdate(true);
   WAJIB.forEach(([id, lbl]) => {
     const el = $('#' + id), val = el.value.trim(); clearErr(el);
     if (!val) return fail(el, lbl + ' wajib diisi.');
     if (id === 'nip_pejabat' && !/^\d{18}$/.test(val)) fail(el, 'NIP harus 18 angka (baru ' + val.length + ' angka).');
+    if (id === 'kode_sub_sls' && !/^\d{2}$/.test(val)) fail(el, 'Kode Sub-SLS harus 2 angka (baru ' + val.length + ' angka).');
     if (id === 'jumlah_sampel' && !(Number.isInteger(Number(val)) && Number(val) >= 0)) fail(el, 'Jumlah sampel harus bilangan bulat 0 atau lebih.');
+    if (id === 'persentase' && !(Number.isFinite(Number(val)) && Number(val) >= 0 && Number(val) <= 100)) fail(el, 'Persentase harus angka antara 0 sampai 100.');
   });
+  const rtrwBox = $('#rtrwBox'); clearErr(rtrwBox);
+  if (!/^\d{3}$/.test(rtEl.value) || !/^\d{3}$/.test(rwEl.value)) {
+    const rtBad = !/^\d{3}$/.test(rtEl.value), rwBad = !/^\d{3}$/.test(rwEl.value);
+    fail(rtrwBox, 'RT dan RW wajib diisi masing-masing 3 angka (contoh: RT 001 RW 002).', rtBad ? rtEl : rwEl);
+    rtrwBox.classList.remove('bad');
+    if (rtBad) rtEl.classList.add('bad');
+    if (rwBad) rwEl.classList.add('bad');
+  } else if (isRtRwBad(rtEl.value, MAX_RT, true) || isRtRwBad(rwEl.value, MAX_RW, true)) {
+    bad.push(isRtRwBad(rtEl.value, MAX_RT, true) ? rtEl : rwEl);
+  }
   clearErr(inpJab);
-  if (selJab.value === '__lainnya__' && !inpJab.value.trim()) fail(inpJab, 'Ketik jabatan pejabat lainnya.');
-  Object.keys(LBL).forEach(k => {
+  if (selJab.value === '__lainnya__') {
+    inpJab.value = rapikanJabatan(inpJab.value);
+    if (!inpJab.value) fail(inpJab, 'Ketik jabatan pejabat lainnya.');
+  }
+  ['permasalahan', 'rekomendasi'].forEach(k => {
     const el = listEl(k); clearErr(el);
-    if (!getList(k).length) { const t = el.querySelector('textarea'); t.classList.add('bad'); fail(el, LBL[k] + ' wajib diisi minimal 1 butir.', t); }
+    const tas = [...el.querySelectorAll('textarea')];
+    tas.forEach(t => { if (t.value.trim()) t.value = rapikanKalimat(t.value); });
+    const filled = tas.filter(t => t.value.trim());
+    if (!filled.length) { const t = tas[0]; fail(el, LBL[k] + ' wajib diisi minimal 1 butir.', t); el.classList.remove('bad'); t.classList.add('bad'); return; }
+    const invalid = filled.filter(t => checkItemWarn(k, t, true));
+    if (invalid.length) bad.push(invalid[0]);
   });
   const f = $('#foto'); clearErr(f);
   if (!fotos.length) fail(f, 'Unggah minimal 1 foto dokumentasi.');
@@ -277,6 +447,38 @@ const toB64 = b => new Promise(r => { const f = new FileReader(); f.onload = () 
 const slug = s => s.trim().replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '');
 const msg = (t, c) => { const m = $('#msg'); m.textContent = t; m.className = c; };
 
+const POP_ICO = {
+  ld: '<span class="spn" aria-hidden="true"></span>',
+  ok: '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+  er: '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>'
+};
+let popLocked = false;
+function showPop(type, title, desc, { pct = null, id = '' } = {}) {
+  popLocked = type === 'ld';
+  const ic = $('#popIc');
+  if (ic.className !== 'ic ' + type) { ic.className = 'ic ' + type; ic.innerHTML = POP_ICO[type]; }
+  $('#popT').textContent = title;
+  $('#popD').textContent = desc;
+  const pb = $('#popBar');
+  if (pct != null) { pb.style.display = 'block'; pb.firstElementChild.style.width = pct + '%'; }
+  else pb.style.display = 'none';
+  const pid = $('#popId');
+  if (id) { pid.textContent = 'ID: ' + id; pid.style.display = 'block'; } else pid.style.display = 'none';
+  const ok = $('#popOk');
+  ok.style.display = type === 'ld' ? 'none' : 'inline-block';
+  ok.textContent = type === 'ok' ? 'OK' : 'Tutup';
+  $('#pop').classList.add('on');
+  if (type !== 'ld') ok.focus();
+}
+function hidePop(scrollTop = false) {
+  if (popLocked) return;
+  $('#pop').classList.remove('on');
+  if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#popOk').onclick = () => hidePop($('#popIc').classList.contains('ok'));
+$('#pop').onclick = e => { if (e.target === $('#pop')) hidePop($('#popIc').classList.contains('ok')); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pop').classList.contains('on')) hidePop($('#popIc').classList.contains('ok')); });
+
 $('#frm').onsubmit = async e => {
   e.preventDefault(); msg('', '');
   const bad = validateAll();
@@ -285,24 +487,33 @@ $('#frm').onsubmit = async e => {
   const id = crypto.randomUUID();
   const btn = $('#go'), bar = $('#bar'), fill = bar.firstElementChild;
   btn.disabled = true; bar.style.display = 'block'; fill.style.width = '0';
+  showPop('ld', 'Mengirim laporan…', 'Menyiapkan foto dokumentasi…', { pct: 5 });
   try {
     const dok = [];
     for (let i = 0; i < fotos.length; i++) {
-      btn.textContent = 'Mengunggah foto ' + (i + 1) + ' dari ' + fotos.length + '…';
+      const stepTxt = 'Mengunggah foto ' + (i + 1) + ' dari ' + fotos.length + '…';
+      btn.textContent = stepTxt;
+      showPop('ld', 'Mengirim laporan…', stepTxt, { pct: Math.max(8, Math.round((i / fotos.length) * 80)) });
       const blob = await shrink(fotos[i]);
       const name = [slug(v('nama_pelaksana')), v('jadwal_pelaksanaan'), slug(v('kelurahan')), id].join('_') + (fotos.length > 1 ? '_' + (i + 1) : '') + '.jpg';
       const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: JSON.stringify({ file_name: name, mime: 'image/jpeg', data: await toB64(blob) }) });
       const j = await r.json();
       if (!j.ok) throw new Error('Unggah foto gagal: ' + j.error);
       dok.push({ file_id: j.file_id, file_name: j.file_name, view_link: j.view_link });
-      fill.style.width = ((i + 1) / fotos.length * 80) + '%';
+      const pct = Math.round(((i + 1) / fotos.length) * 80);
+      fill.style.width = pct + '%';
+      showPop('ld', 'Mengirim laporan…', stepTxt, { pct });
     }
     btn.textContent = 'Menyimpan laporan…';
+    showPop('ld', 'Menyimpan laporan…', 'Mengirim data laporan ke server…', { pct: 90 });
     const row = {
       id, nama_pelaksana: v('nama_pelaksana'), jadwal_pelaksanaan: v('jadwal_pelaksanaan'),
       jenis_tugas: v('jenis_tugas'), jenis_kegiatan: v('jenis_kegiatan'),
       jumlah_sampel: v('jumlah_sampel') === '' ? null : parseInt(v('jumlah_sampel'), 10),
-      kelurahan: v('kelurahan'), kecamatan: v('kecamatan'), jabatan_kelurahan: getJabatan(),
+      persentase: v('persentase') === '' ? null : parseFloat(v('persentase')),
+      kelurahan: v('kelurahan'), kecamatan: v('kecamatan'),
+      rt_rw: getRtRw(), kode_sub_sls: v('kode_sub_sls'),
+      jabatan_kelurahan: getJabatan(),
       nama_pejabat: v('nama_pejabat'), nip_pejabat: v('nip_pejabat'),
       hasil_kegiatan: getList('hasil_kegiatan'), permasalahan: getList('permasalahan'),
       rekomendasi: getList('rekomendasi'), dokumentasi: dok
@@ -314,11 +525,13 @@ $('#frm').onsubmit = async e => {
     });
     if (!r.ok) throw new Error('Simpan gagal (' + r.status + '): ' + await r.text());
     fill.style.width = '100%';
-    msg('Laporan tersimpan. ID: ' + id, 'ok');
-    $('#frm').reset(); selKec.onchange(); updateJabatan(); nipUpdate(); fotos.length = 0; renderPrev();
-    document.querySelectorAll('.list').forEach(l => { l.innerHTML = ''; addItem(l.dataset.k); });
+    showPop('ok', 'Laporan Berhasil Dikirim!', 'Data laporan dan foto dokumentasi sudah tersimpan.');
+    $('#frm').reset(); selKec.onchange(); updateJabatan(); nipUpdate(); slsUpdate(); rtrwUpdate(false); fotos.length = 0; renderPrev();
+    document.querySelectorAll('.list').forEach(l => { l.innerHTML = ''; if (l.dataset.k !== 'hasil_kegiatan') addItem(l.dataset.k); });
   } catch (err) {
-    msg(err.message + ' Periksa koneksi lalu coba kirim lagi.', 'er');
+    const errMsg = err.message + ' Periksa koneksi lalu coba kirim lagi.';
+    msg(errMsg, 'er');
+    showPop('er', 'Gagal Mengirim Laporan', errMsg);
   } finally { btn.disabled = false; btn.textContent = 'Kirim laporan'; setTimeout(() => bar.style.display = 'none', 800); }
 };
 </script>

@@ -25,6 +25,8 @@ create policy "petugas boleh insert" on public.jejak_perjadin
   for insert to anon with check (true);
 
 -- Master kegiatan: petugas (anon) hanya boleh membaca daftar kegiatan.
+alter table public.jejak_master_kegiatan
+  add column if not exists aktif boolean not null default true;
 alter table public.jejak_master_kegiatan enable row level security;
 drop policy if exists "petugas boleh baca master kegiatan" on public.jejak_master_kegiatan;
 create policy "petugas boleh baca master kegiatan" on public.jejak_master_kegiatan
@@ -32,6 +34,9 @@ create policy "petugas boleh baca master kegiatan" on public.jejak_master_kegiat
 
 -- ===== Admin JEJAK =====
 alter table public.jejak_perjadin
+  add column if not exists persentase numeric,
+  add column if not exists rt_rw varchar,
+  add column if not exists kode_sub_sls text,
   add column if not exists kegiatan text,
   add column if not exists program text,
   add column if not exists komponen text,

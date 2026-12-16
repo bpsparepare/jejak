@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JEJAK Admin · BPS Kota Parepare</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
 <style>
 :root{--ink:#0b0b14;--mut:#5f6075;--line:#dcd7f0;--p:#6c5ce7;--p2:#5a49d6;--err:#c0261e;--ok:#1f8a5b}
 *{box-sizing:border-box}
@@ -19,41 +18,66 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .tabs button.on{background:var(--p);color:#fff}
 .card{background:rgba(255,255,255,.85);border:1px solid #fff;border-radius:20px;padding:22px;box-shadow:0 10px 34px rgba(88,70,190,.09);margin-bottom:18px}
 h2{font:600 1.35rem Outfit,sans-serif;margin:0 0 14px}
-input,select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
-input:focus,select:focus,button:focus-visible{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.18)}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.18)}
 button{font:600 .9rem Inter;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 .pri{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 18px rgba(108,92,231,.3)}
 .dng{color:var(--err)}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input,.bar select{width:auto;min-width:160px}.sp{flex:1}
+.acts{display:inline-flex;gap:8px;align-items:center}
+.ico{width:36px;height:36px;padding:0;display:inline-grid;place-items:center}
+.ico:hover{border-color:var(--p);background:rgba(108,92,231,.08)}
+.ico.dng:hover{border-color:#f5b7b1;background:#fdeceb}
+.sw{position:relative;width:54px;height:30px;padding:0 8px;border:0;border-radius:99px;background:#d5d7e0;cursor:pointer;display:inline-flex;align-items:center;justify-content:space-between;color:#fff;transition:background .2s;flex:none}
+.sw.on{background:#16c64f}
+.sw svg{width:13px;height:13px;position:relative;z-index:1;transition:opacity .15s}
+.sw .ck{opacity:0}.sw.on .ck{opacity:1}
+.sw .xx{opacity:1}.sw.on .xx{opacity:0}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22);transition:transform .2s;z-index:2}
+.sw.on i{transform:translateX(24px)}
+.keg-off{color:var(--mut);text-decoration:line-through}
+.tag-off{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:600;background:#eceaf5;color:var(--mut);text-decoration:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input,.bar select{width:auto;min-width:150px}.sp{flex:1}
+.dr{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.dr input[type=date]{min-width:142px}.dr span{color:var(--mut);font-size:.85rem}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
 td.c{width:36px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--p)}
-.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
-.Draft{background:#fff1dc;color:#9a5a00}.Generated{background:#dff5ea;color:var(--ok)}
 .mut{color:var(--mut);font-size:.85rem}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:700px){.g3{grid-template-columns:1fr}}
+.g3{display:flex;flex-direction:column;gap:12px}
+.g3 textarea{width:100%;min-width:240px;max-width:100%;min-height:46px;resize:both;display:block;line-height:1.4}
 label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
 #login{max-width:380px;margin:12vh auto}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:99;max-width:90vw}
 /* preview */
 #pv{position:fixed;inset:0;background:#d9d5ec;z-index:50;overflow:auto;display:none}
 #pv .tb{position:sticky;top:0;display:flex;gap:10px;align-items:center;padding:12px 20px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.12);z-index:2;flex-wrap:wrap}
-.sheet{width:210mm;min-height:297mm;margin:18px auto;padding:15mm;background:#fff;color:#000;font:12pt/1.35 Calibri,Carlito,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-.sheet h3{text-align:center;font-weight:400;font-size:12pt;margin:0 0 8px}
-.sheet table{min-width:0;margin-bottom:0;border:1px solid #000}.sheet .ta{margin-bottom:1.35em}
-.sheet td,.sheet th{border:1px solid #000;padding:6px 8px;text-transform:none;letter-spacing:0;font-size:12pt;color:#000;font-weight:400;vertical-align:top}
-.sheet th{text-align:center}.sheet ul{margin:4px 0 6px;padding-left:34px}.sheet li{margin:3px 0;text-align:justify}
-.sheet .t{padding-left:22px}.ph{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 0}
-.ph img{width:100%;height:60mm;object-fit:cover;border:1px solid #888}
-.ttd{width:100%;border:0!important}.ttd td{border:0!important;text-align:center;width:50%;padding-top:4px}
+#sheets{padding:18px 18px 40px}
+.page{width:210mm;height:297mm;margin:0 auto 20px;padding:15mm;background:#fff;color:#000;font:12pt/1.35 Calibri,Carlito,Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.18);overflow:hidden}
+.page.tall{height:auto;min-height:297mm;overflow:visible}
+.page .pin{width:100%}
+.page h3{text-align:center;font-weight:400;font-size:12pt;margin:0 0 2.5mm}
+.page table{width:100%;min-width:0;margin-bottom:0;border:1px solid #000;border-collapse:collapse}
+.page .ta{margin-bottom:4.5mm;table-layout:fixed}
+.page td,.page th{border:1px solid #000;padding:1.6mm 2.2mm;text-transform:none;letter-spacing:0;font-size:12pt;color:#000;font-weight:400;vertical-align:top;word-wrap:break-word;overflow-wrap:break-word}
+.page th{text-align:center}.page ul{margin:1mm 0 1.5mm;padding-left:9mm}.page li{margin:.8mm 0;text-align:justify}
+.page .t{padding-left:6mm}
+.tb-main tbody.ph-has-next tr:last-child td{border-bottom:0!important;padding-bottom:0}
+.tb-main tbody.ph-cont:not(:first-child) tr:first-child td{border-top:0!important;padding-top:0}
+.ph-tbl{width:100%;border:0!important;border-collapse:collapse;table-layout:fixed;margin-top:1mm}
+.ph-tbl td{border:0!important;padding:1mm 1.5mm;width:50%;text-align:center;vertical-align:middle}
+.ph-tbl img{display:block;max-width:100%;max-height:76mm;width:auto;height:auto;margin:0 auto;border:1px solid #888}
+.ttd{width:100%;border:0!important;border-collapse:collapse;table-layout:fixed}.ttd td{border:0!important;text-align:center;width:50%;padding:1.6mm 2.2mm;vertical-align:middle}.ttd td+td{border-left:1px solid #000!important}.ttd tr+tr td{border-top:1px solid #000!important;vertical-align:bottom;padding-top:20mm;padding-bottom:2mm}.ttd td.pel{padding-bottom:4.5mm}
 @media print{
- @page{size:A4;margin:0}
- body{background:#fff}body>*:not(#pv){display:none!important}
- #pv{position:static;display:block!important;background:#fff;overflow:visible}#pv .tb{display:none}
- .sheet{margin:0;box-shadow:none;page-break-after:always;width:auto;min-height:0}
- .sheet .ta,.sheet tr,.ph{page-break-inside:avoid}
+ @page{size:A4 portrait;margin:0}
+ html,body{background:#fff!important;margin:0!important;padding:0!important}
+ body>*:not(#pv){display:none!important}
+ #pv{position:static!important;display:block!important;background:#fff!important;overflow:visible!important;padding:0!important}
+ #pv .tb{display:none!important}
+ #sheets{padding:0!important}
+ .page{width:210mm!important;height:296.5mm!important;margin:0!important;padding:15mm!important;box-shadow:none!important;overflow:hidden!important;break-inside:avoid;page-break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .page.tall{height:auto!important;overflow:visible!important;break-inside:auto;page-break-inside:auto}
+ .page+.page{break-before:page;page-break-before:always}
 }
 </style>
 </head>
@@ -73,30 +97,32 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
  </header>
 
  <section id="t-lap">
-  <div class="card">
-   <div class="bar">
-    <input id="q" placeholder="Cari nama, kelurahan, kegiatan…">
-    <select id="fs"><option value="">Semua status</option><option>Draft</option><option>Generated</option></select>
-    <span class="sp"></span><span class="mut" id="cnt"></span>
-   </div>
-   <div class="tw"><table>
-    <thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Tanggal</th><th>Pelaksana</th><th>Kegiatan (survei)</th><th>Lokasi</th><th>Kegiatan / Program / Komponen</th><th>Status</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="7" class="mut">Memuat…</td></tr></tbody>
-   </table></div>
-  </div>
   <div class="card" id="mng">
    <h2>Kelola laporan terpilih <span class="mut" id="ns"></span></h2>
    <div class="g3">
-    <div><label for="f_kegiatan">Kegiatan</label><input id="f_kegiatan" list="dl_kegiatan"></div>
-    <div><label for="f_program">Program yang membiayai</label><input id="f_program" list="dl_program"></div>
-    <div><label for="f_komponen">Komponen</label><input id="f_komponen" list="dl_komponen"></div>
+    <div><label for="f_kegiatan">Kegiatan</label><textarea id="f_kegiatan" rows="2"></textarea></div>
+    <div><label for="f_program">Program yang membiayai</label><textarea id="f_program" rows="2"></textarea></div>
+    <div><label for="f_komponen">Komponen</label><textarea id="f_komponen" rows="2"></textarea></div>
    </div>
-   <datalist id="dl_kegiatan"></datalist><datalist id="dl_program"></datalist><datalist id="dl_komponen"></datalist>
    <div class="bar" style="margin:14px 0 0">
     <button id="sv">Simpan ke laporan terpilih</button>
     <button class="pri" id="pvb">Preview laporan</button>
     <span class="mut">Isian ini berlaku untuk semua laporan yang dipilih.</span>
    </div>
+  </div>
+  <div class="card">
+   <div class="bar">
+    <input id="q" placeholder="Cari nama, kelurahan, kegiatan…">
+    <select id="ft" aria-label="Filter jenis tugas"><option value="">Semua jenis tugas</option><option>Pemutakhiran</option><option>Pendataan</option><option>Pengawasan</option></select>
+    <select id="fk" aria-label="Filter jenis kegiatan"><option value="">Semua jenis kegiatan</option></select>
+    <div class="dr"><input type="date" id="fd1" aria-label="Tanggal mulai" title="Tanggal mulai"><span>s/d</span><input type="date" id="fd2" aria-label="Tanggal akhir" title="Tanggal akhir"></div>
+    <button type="button" id="fr" style="display:none">Reset</button>
+    <span class="sp"></span><span class="mut" id="cnt"></span>
+   </div>
+   <div class="tw"><table>
+    <thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Tanggal</th><th>Pelaksana</th><th>Kegiatan (survei)</th><th>Lokasi</th><th>Kegiatan / Program / Komponen</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="6" class="mut">Memuat…</td></tr></tbody>
+   </table></div>
   </div>
  </section>
 
@@ -104,15 +130,15 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
   <div class="card">
    <h2>Jenis kegiatan</h2>
    <div class="bar"><input id="nk" placeholder="Nama kegiatan baru" style="min-width:280px"><button class="pri" id="ak">Tambah</button></div>
-   <div class="tw"><table style="min-width:0"><thead><tr><th>Kegiatan</th><th style="width:170px"></th></tr></thead><tbody id="kg"></tbody></table></div>
-   <p class="mut">Mengubah nama tidak mengubah laporan yang sudah tersimpan.</p>
+   <div class="tw"><table style="min-width:0"><thead><tr><th>Kegiatan</th><th style="width:170px">Aksi</th></tr></thead><tbody id="kg"></tbody></table></div>
+   <p class="mut">Mengubah nama tidak mengubah laporan yang sudah tersimpan. Kegiatan yang dinonaktifkan tidak akan muncul di dropdown form petugas.</p>
   </div>
  </section>
 </div>
 
 <div id="pv">
  <div class="tb"><button id="pc">Tutup</button><b id="pi"></b><span class="sp"></span>
-  <button class="pri" id="gen">Generate PDF</button><button id="prt">Cetak</button></div>
+  <button id="dlw">Download Word</button><button class="pri" id="prt">Cetak</button></div>
  <div id="sheets"></div>
 </div>
 <div id="toast" role="status"></div>
@@ -158,342 +184,490 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 });
 
 // ---------- Laporan ----------
-async function loadRows() {
-  try { rows = await api('/rest/v1/jejak_perjadin?select=*&order=created_at.desc'); sel = new Set([...sel].filter(id => rows.some(r => r.id === id))); draw(); fillDl(); }
-  catch (e) { $('#rows').innerHTML = '<tr><td colspan="7" style="color:var(--err)">Gagal memuat: ' + esc(e.message) + '</td></tr>'; }
+function fillFilters() {
+  const curT = $('#ft').value, curK = $('#fk').value;
+  const tugas = [...new Set(['Pemutakhiran', 'Pendataan', 'Pengawasan', ...rows.map(r => (r.jenis_tugas || '').trim()).filter(Boolean)])];
+  $('#ft').innerHTML = '<option value="">Semua jenis tugas</option>' + tugas.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  if (tugas.includes(curT)) $('#ft').value = curT;
+  const kList = [...new Set([...keg, ...rows.map(r => (r.jenis_kegiatan || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
+  $('#fk').innerHTML = '<option value="">Semua jenis kegiatan</option>' + kList.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
+  if (kList.includes(curK)) $('#fk').value = curK;
 }
-const view = () => { const q = $('#q').value.toLowerCase(), s = $('#fs').value;
-  return rows.filter(r => (!s || r.status === s) && (!q || [r.nama_pelaksana, r.kelurahan, r.kecamatan, r.jenis_kegiatan, r.kegiatan, r.program].join(' ').toLowerCase().includes(q))); };
+async function loadRows() {
+  try { rows = await api('/rest/v1/jejak_perjadin?select=*&order=created_at.desc'); sel = new Set([...sel].filter(id => rows.some(r => r.id === id))); fillFilters(); draw(); }
+  catch (e) { $('#rows').innerHTML = '<tr><td colspan="6" style="color:var(--err)">Gagal memuat: ' + esc(e.message) + '</td></tr>'; }
+}
+const view = () => {
+  const q = $('#q').value.toLowerCase(), t = $('#ft').value, k = $('#fk').value;
+  let d1 = $('#fd1').value, d2 = $('#fd2').value;
+  if (d1 && d2 && d1 > d2) [d1, d2] = [d2, d1];
+  $('#fr').style.display = (q || t || k || d1 || d2) ? '' : 'none';
+  return rows.filter(r => {
+    const d = r.jadwal_pelaksanaan || '';
+    return (!t || r.jenis_tugas === t) &&
+      (!k || r.jenis_kegiatan === k) &&
+      (!d1 || (d && d >= d1)) &&
+      (!d2 || (d && d <= d2)) &&
+      (!q || [r.nama_pelaksana, r.kelurahan, r.kecamatan, r.jenis_tugas, r.jenis_kegiatan, r.kegiatan, r.program].join(' ').toLowerCase().includes(q));
+  });
+};
+const dirty = new Set();
+['kegiatan', 'program', 'komponen'].forEach(k => {
+  $('#f_' + k).addEventListener('input', e => {
+    if (e.target.value.trim()) dirty.add(k); else dirty.delete(k);
+  });
+});
 function draw() {
   const v = view();
   $('#cnt').textContent = v.length + ' laporan';
   $('#rows').innerHTML = v.map(r => `<tr><td class="c"><input type="checkbox" data-id="${r.id}" ${sel.has(r.id) ? 'checked' : ''} aria-label="Pilih"></td>
    <td>${esc(tgl(r.jadwal_pelaksanaan))}</td><td>${esc(r.nama_pelaksana)}</td><td>${esc(r.jenis_tugas)} ${esc(r.jenis_kegiatan)}</td>
    <td>${esc(r.kelurahan)}<div class="mut">Kec. ${esc(r.kecamatan)}</div></td>
-   <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td>
-   <td><span class="b ${r.status || 'Draft'}">${r.status || 'Draft'}</span></td></tr>`).join('') || '<tr><td colspan="7" class="mut">Belum ada laporan.</td></tr>';
+   <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Belum ada laporan.</td></tr>';
   $('#all').checked = v.length && v.every(r => sel.has(r.id));
   $('#ns').textContent = '· ' + sel.size + ' dipilih';
   ['sv', 'pvb'].forEach(i => $('#' + i).disabled = !sel.size);
-  const ch = rows.filter(r => sel.has(r.id)); // isi otomatis bila seragam
-  ['kegiatan', 'program', 'komponen'].forEach(k => { const u = [...new Set(ch.map(r => r[k] || ''))]; if (document.activeElement !== $('#f_' + k)) $('#f_' + k).value = u.length === 1 ? u[0] : ''; $('#f_' + k).placeholder = u.length > 1 ? 'Beragam' : ''; });
+  const ch = rows.filter(r => sel.has(r.id)); // isi otomatis bila seragam & belum diketik admin
+  ['kegiatan', 'program', 'komponen'].forEach(k => {
+    const el = $('#f_' + k);
+    if (dirty.has(k) || document.activeElement === el) return;
+    const u = [...new Set(ch.map(r => r[k] || ''))];
+    el.value = u.length === 1 ? u[0] : '';
+    el.placeholder = u.length > 1 ? 'Beragam' : '';
+  });
 }
-function fillDl() { ['kegiatan', 'program', 'komponen'].forEach(k => $('#dl_' + k).innerHTML = [...new Set(rows.map(r => r[k]).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('')); }
 $('#rows').onchange = e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); draw(); };
 $('#all').onchange = e => { view().forEach(r => e.target.checked ? sel.add(r.id) : sel.delete(r.id)); draw(); };
-$('#q').oninput = $('#fs').onchange = draw;
+$('#q').oninput = $('#ft').onchange = $('#fk').onchange = $('#fd1').onchange = $('#fd2').onchange = draw;
+$('#fr').onclick = () => { ['#q', '#ft', '#fk', '#fd1', '#fd2'].forEach(i => $(i).value = ''); draw(); };
 
 async function save() {
   const b = { kegiatan: $('#f_kegiatan').value.trim() || null, program: $('#f_program').value.trim() || null, komponen: $('#f_komponen').value.trim() || null };
   const ids = [...sel]; const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify(b) });
   if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
-  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); draw(); fillDl();
+  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); draw();
 }
 $('#sv').onclick = async () => { try { await save(); toast('Tersimpan untuk ' + sel.size + ' laporan'); } catch (e) { toast('Gagal menyimpan: ' + e.message); } };
 
-// ---------- Preview / Generate / Cetak ----------
+// ---------- Preview / Cetak (True A4 WYSIWYG) ----------
 const li = a => (Array.isArray(a) ? a : []).map(x => `<li>${esc(x)}</li>`).join('');
-function sheet(r) {
+const fmtSub = v => (v == null || String(v).trim() === '') ? '' : String(v).trim().padStart(2, '0');
+const elFrom = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+const tbFrom = html => { const t = document.createElement('table'); t.innerHTML = html.trim(); return t.firstElementChild; };
+
+function buildReportModel(r) {
   const jk = esc(r.jenis_kegiatan), jt = esc(r.jenis_tugas), kel = esc(r.kelurahan), kec = esc(r.kecamatan), t = esc(tgl(r.jadwal_pelaksanaan));
   const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
-  const foto = (Array.isArray(r.dokumentasi) ? r.dokumentasi : []).map(d => `<img alt="${esc(d.file_name)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file_id)}&sz=w800">`).join('');
-  return `<div class="sheet"><h3>LAPORAN PERJALANAN DINAS</h3>
-<table class="ta"><tr><th colspan="4">A. DATA UMUM</th></tr>
-<tr><td width="20%">1. Nama Pelaksana</td><td width="30%">${esc(r.nama_pelaksana)}</td><td width="20%">4. Jadwal Pelaksanaan</td><td>${t}</td></tr>
+  const dokList = Array.isArray(r.dokumentasi) ? r.dokumentasi : [];
+
+  const title = elFrom('<h3>LAPORAN PERJALANAN DINAS</h3>');
+  const tableA = elFrom(`<table class="ta"><colgroup><col style="width:20%"><col style="width:30%"><col style="width:20%"><col style="width:30%"></colgroup>
+<tr><th colspan="4">A. DATA UMUM</th></tr>
+<tr><td>1. Nama Pelaksana</td><td>${esc(r.nama_pelaksana)}</td><td>4. Jadwal Pelaksanaan</td><td>${t}</td></tr>
 <tr><td>2. Kegiatan</td><td>${esc(r.kegiatan)}</td><td>5. Program yang membiayai</td><td>${esc(r.program)}</td></tr>
-<tr><td>3. Tujuan</td><td>${jt} ${jk}</td><td>6. Komponen</td><td>${esc(r.komponen)}</td></tr></table>
-<table><tr><th>B. URAIAN PEKERJAAN (RINGKASAN HASIL)</th></tr>
-<tr><td>1. Tujuan Utama Perjalanan Dinas:<div class="t">Pelaksanaan ${jt} ${jk} di ${lok}</div></td></tr>
-<tr><td>2. Kegiatan dilaksanakan di ${lok}:<div class="t">Tanggal berangkat : ${t}</div><div class="t">Tanggal pulang &nbsp;&nbsp;&nbsp;&nbsp;: ${t}</div></td></tr>
-<tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jk} ${esc(r.jumlah_sampel)} responden sampel ${jk} di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr>
-<tr><td>4. Permasalahan yang ditemui<ul>${li(r.permasalahan)}</ul></td></tr>
-<tr><td>5. Rekomendasi yang Disampaikan:<ul>${li(r.rekomendasi)}</ul></td></tr>
-<tr><td>6. Progress Kegiatan:<div class="t">Progres pelaksanaan ${jt} ${jk} telah selesai sebanyak ${esc(r.jumlah_sampel)} responden.</div></td></tr>
-<tr><td>7. Dokumentasi<div class="ph">${foto || '<span class="mut">Tidak ada foto</span>'}</div></td></tr>
-<tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr>
-<tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, ${esc(r.nama_pejabat)}</td></tr>
-<tr><th>D. LEGALITAS</th></tr>
-<tr><td style="padding:0"><table class="ttd"><tr><td>Mengetahui,<br>Kepala BPS Kota Parepare<br><br><br><br><br>Dian Ernawaty, S.ST., M.A.P.<br>NIP. 19850324 200801 2 002</td>
-<td>PELAKSANA TUGAS<br><br><br><br><br><br>${esc(r.nama_pelaksana)}</td></tr></table></td></tr></table></div>`;
+<tr><td>3. Tujuan</td><td>${jt} ${jk}</td><td>6. Komponen</td><td>${esc(r.komponen)}</td></tr></table>`);
+
+  const units = [
+    tbFrom(`<tbody><tr><th>B. URAIAN PEKERJAAN (RINGKASAN HASIL)</th></tr><tr><td>1. Tujuan Utama Perjalanan Dinas:<div class="t">Pelaksanaan ${jt} ${jk} di ${lok}</div></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>2. Kegiatan dilaksanakan di ${lok}:<div class="t">Tanggal berangkat : ${t}<br>Tanggal pulang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${t}</div></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jt} ${jk} sebanyak ${esc(r.jumlah_sampel)} responden di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>4. Permasalahan yang ditemui:<ul>${li(r.permasalahan)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>5. Rekomendasi yang Disampaikan:<ul>${li(r.rekomendasi)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>6. Progress Kegiatan:<div class="t">${jt} ${jk} di ${esc(r.rt_rw)} Sub ${esc(fmtSub(r.kode_sub_sls))} telah selesai dilaksanakan sebesar ${esc(r.persentase)} persen.</div></td></tr></tbody>`)
+  ];
+
+  if (!dokList.length) {
+    units.push(tbFrom('<tbody><tr><td>7. Dokumentasi<div class="mut" style="margin-top:4px">Tidak ada foto</div></td></tr></tbody>'));
+  } else {
+    for (let i = 0; i < dokList.length; i += 2) {
+      const imgTag = d => d ? `<img alt="${esc(d.file_name)}" src="https://drive.google.com/thumbnail?id=${encodeURIComponent(d.file_id)}&sz=w800">` : '';
+      const pairHtml = `<table class="ph-tbl"><tr><td>${imgTag(dokList[i])}</td><td>${imgTag(dokList[i + 1])}</td></tr></table>`;
+      units.push(tbFrom(i === 0
+        ? `<tbody class="ph-row"><tr><td>7. Dokumentasi${pairHtml}</td></tr></tbody>`
+        : `<tbody class="ph-row ph-cont"><tr><td>${pairHtml}</td></tr></tbody>`));
+    }
+  }
+
+  units.push(
+    tbFrom(`<tbody><tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr><tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, ${esc(r.nama_pejabat)}</td></tr></tbody>`),
+    tbFrom(`<tbody><tr><th>D. LEGALITAS</th></tr><tr><td style="padding:0"><table class="ttd"><tr><td>Mengetahui,<br>Kepala BPS Kota Parepare</td><td>PELAKSANA TUGAS</td></tr><tr><td><u>Dian Ernawaty, S.ST., M.A.P.</u><br>NIP. 19850324 200801 2 002</td><td class="pel"><u>${esc(r.nama_pelaksana)}</u></td></tr></table></td></tr></tbody>`)
+  );
+
+  return { headNodes: [title, tableA], units };
 }
-let pvIds = [];
+
+let pvRows = [], pvModels = [], pvReady = Promise.resolve();
+
+function paginatePreview(loading = false) {
+  const host = $('#sheets');
+  host.innerHTML = '';
+  let totalPages = 0;
+
+  const newPage = () => {
+    const page = document.createElement('div'); page.className = 'page';
+    const pin = document.createElement('div'); pin.className = 'pin';
+    page.append(pin); host.append(page); totalPages++;
+    const cs = getComputedStyle(page);
+    const maxH = page.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 2;
+    return { page, pin, maxH };
+  };
+
+  pvModels.forEach(m => {
+    let cur = newPage(), hasHead = true;
+    m.headNodes.forEach(n => cur.pin.append(n));
+    let tbl = document.createElement('table'); tbl.className = 'tb-main';
+    cur.pin.append(tbl);
+
+    m.units.forEach(u => {
+      tbl.append(u);
+      if (cur.pin.getBoundingClientRect().height > cur.maxH) {
+        if (tbl.children.length > 1 || hasHead) {
+          u.remove();
+          if (!tbl.children.length) tbl.remove();
+          cur = newPage(); hasHead = false;
+          tbl = document.createElement('table'); tbl.className = 'tb-main';
+          cur.pin.append(tbl);
+          tbl.append(u);
+        }
+        if (cur.pin.getBoundingClientRect().height > cur.maxH) cur.page.classList.add('tall');
+      }
+    });
+  });
+
+  host.querySelectorAll('.tb-main tbody.ph-row').forEach(tb => {
+    tb.classList.toggle('ph-has-next', !!(tb.nextElementSibling && tb.nextElementSibling.classList.contains('ph-cont')));
+  });
+  $('#pi').textContent = pvModels.length + ' laporan · ' + totalPages + ' halaman A4' + (loading ? ' (memuat foto…)' : '');
+}
+
 $('#pvb').onclick = async () => {
   try { await save(); } catch (e) { return toast('Gagal menyimpan: ' + e.message); }
   const ch = rows.filter(r => sel.has(r.id));
   const kurang = ch.filter(r => !r.kegiatan || !r.program || !r.komponen);
   if (kurang.length) return toast('Isi Kegiatan, Program, dan Komponen dulu (' + kurang.length + ' laporan belum lengkap)');
-  pvIds = ch.map(r => r.id); $('#sheets').innerHTML = ch.map(sheet).join('');
-  $('#pi').textContent = ch.length + ' laporan'; $('#pv').style.display = 'block'; $('#pv').scrollTop = 0;
+  pvRows = ch;
+  pvModels = ch.map(buildReportModel);
+  $('#pv').style.display = 'block'; $('#pv').scrollTop = 0;
+  paginatePreview(true);
+
+  const imgs = [...$('#sheets').querySelectorAll('img')];
+  if (!imgs.length) { paginatePreview(false); pvReady = Promise.resolve(); return; }
+  let timer = null;
+  const sched = () => { clearTimeout(timer); timer = setTimeout(() => paginatePreview(true), 60); };
+  const waits = imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+    const done = () => { sched(); res(); };
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  }));
+  pvReady = Promise.race([Promise.all(waits), new Promise(r => setTimeout(r, 6000))]).then(() => {
+    clearTimeout(timer);
+    if ($('#pv').style.display !== 'none') paginatePreview(false);
+  });
 };
 $('#pc').onclick = () => $('#pv').style.display = 'none';
-$('#prt').onclick = () => window.print();
+$('#prt').onclick = async () => { await pvReady; window.print(); };
 
+// ---------- Download Word (.docx) ----------
 const str = v => v == null ? '' : String(v);
 const slug = s => str(s).trim().replace(/[^\w\-]+/g, '_').replace(/^_+|_+$/g, '');
 const fotoCache = new Map();
 
-function cropCover(src, w = 726, h = 504) {
+function prepareFotoWord(src, maxDim = 1200) {
   return new Promise((res, rej) => {
     const img = new Image();
     img.onload = () => {
+      const s = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * s)), h = Math.max(1, Math.round(img.height * s));
       const c = document.createElement('canvas'); c.width = w; c.height = h;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
-      const ir = img.width / img.height, tr = w / h;
-      let sx = 0, sy = 0, sw = img.width, sh = img.height;
-      if (ir > tr) { sw = img.height * tr; sx = (img.width - sw) / 2; }
-      else { sh = img.width / tr; sy = (img.height - sh) / 2; }
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
-      ctx.strokeStyle = '#888'; ctx.lineWidth = 2; ctx.strokeRect(1, 1, w - 2, h - 2);
-      res(c.toDataURL('image/jpeg', 0.85));
+      ctx.drawImage(img, 0, 0, w, h);
+      const bw = Math.max(2, Math.round(Math.max(w, h) / 360));
+      ctx.strokeStyle = '#888'; ctx.lineWidth = bw; ctx.strokeRect(bw / 2, bw / 2, w - bw, h - bw);
+      c.toBlob(async blob => {
+        if (!blob) return rej(new Error('Gagal memproses foto'));
+        res({ bytes: new Uint8Array(await blob.arrayBuffer()), w, h });
+      }, 'image/jpeg', 0.88);
     };
     img.onerror = () => rej(new Error('Gambar tidak bisa dibaca'));
     img.src = src;
   });
 }
 
-async function fetchFotoData(fileId) {
+async function fetchFotoWord(fileId) {
   const id = str(fileId).trim();
-  if (!id) return { dataUrl: null, error: 'ID foto kosong' };
-  if (fotoCache.has(id)) return { dataUrl: fotoCache.get(id), error: null };
+  if (!id) return { foto: null, error: 'ID foto kosong' };
+  if (fotoCache.has(id)) return { foto: fotoCache.get(id), error: null };
   try {
     const r = await fetch(APPS_SCRIPT_URL + '?id=' + encodeURIComponent(id), { credentials: 'omit' });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const txt = await r.text();
     let j;
-    try { j = JSON.parse(txt); } catch (_) { throw new Error('Apps Script tidak mengembalikan JSON (cek deploy Web App)'); }
+    try { j = JSON.parse(txt); } catch (_) { throw new Error('Apps Script tidak mengembalikan JSON'); }
     if (!j.ok || !j.data) throw new Error(j.error || 'Respons foto tidak valid');
     const mime = /^image\//i.test(j.mime || '') ? j.mime.split(';')[0].trim() : 'image/jpeg';
-    const rawUrl = 'data:' + mime + ';base64,' + j.data;
-    let dataUrl = rawUrl;
-    try { dataUrl = await cropCover(rawUrl); } catch (ce) {
-      if (!/^image\/(jpeg|png)$/i.test(mime)) throw ce;
-    }
-    fotoCache.set(id, dataUrl);
-    return { dataUrl, error: null };
+    const foto = await prepareFotoWord('data:' + mime + ';base64,' + j.data);
+    fotoCache.set(id, foto);
+    return { foto, error: null };
   } catch (e) {
-    console.warn('Gagal mengambil foto untuk PDF:', id, e);
-    return { dataUrl: null, error: e.message || String(e) };
+    console.warn('Gagal mengambil foto untuk Word:', id, e);
+    return { foto: null, error: e.message || String(e) };
   }
 }
 
-async function preloadFotos(list, onProgress) {
+async function preloadFotosWord(list, onProgress) {
   const ids = [...new Set(list.flatMap(r => (Array.isArray(r.dokumentasi) ? r.dokumentasi : []).map(d => d && str(d.file_id).trim()).filter(Boolean)))];
   let done = 0, missing = 0;
   const map = new Map(), errs = new Map();
   if (!ids.length) return { map, errs, missing };
-  const CONC = 4;
   let idx = 0;
   async function worker() {
     while (idx < ids.length) {
       const id = ids[idx++];
-      const res = await fetchFotoData(id);
-      if (res.dataUrl) map.set(id, res.dataUrl);
+      const res = await fetchFotoWord(id);
+      if (res.foto) map.set(id, res.foto);
       else { missing++; errs.set(id, res.error || 'Gagal dimuat'); }
       done++;
       if (onProgress) onProgress(done, ids.length);
     }
   }
-  await Promise.all(Array.from({ length: Math.min(CONC, ids.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(4, ids.length) }, worker));
   return { map, errs, missing };
 }
 
-function pdfFileName(list) {
+function wordFileName(list) {
   if (list.length === 1) {
     const r = list[0];
-    return `Laporan_Perjadin_${slug(r.nama_pelaksana) || 'JEJAK'}_${r.jadwal_pelaksanaan || 'dok'}.pdf`;
+    return `Laporan_Perjadin_${slug(r.nama_pelaksana) || 'JEJAK'}_${r.jadwal_pelaksanaan || 'dok'}.docx`;
   }
-  return `Laporan_Perjadin_${list.length}_laporan_${new Date().toISOString().slice(0, 10)}.pdf`;
+  return `Laporan_Perjadin_${list.length}_laporan_${new Date().toISOString().slice(0, 10)}.docx`;
 }
 
-function buildPdfDoc(list, fotoMap, fotoErrs = new Map()) {
-  const boxLayout = {
-    hLineWidth: () => 0.8, vLineWidth: () => 0.8,
-    hLineColor: () => '#000', vLineColor: () => '#000',
-    paddingLeft: () => 6, paddingRight: () => 6, paddingTop: () => 4.5, paddingBottom: () => 4.5
+function buildWordDoc(list, fotoMap, fotoErrs = new Map()) {
+  const { Document, Paragraph, TextRun, Table, TableRow, TableCell, ImageRun, WidthType, AlignmentType, BorderStyle, VerticalAlign, HeightRule, UnderlineType } = window.docx;
+  const FONT = 'Calibri', SZ = 24; // 12pt
+  const BDR = { style: BorderStyle.SINGLE, size: 6, color: '000000' };
+  const TBL_BDR = { top: BDR, bottom: BDR, left: BDR, right: BDR, insideHorizontal: BDR, insideVertical: BDR };
+  const NO_BDR = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const NONE_BDR = { top: NO_BDR, bottom: NO_BDR, left: NO_BDR, right: NO_BDR, insideHorizontal: NO_BDR, insideVertical: NO_BDR };
+  const PAD = { top: 80, bottom: 80, left: 110, right: 110 };
+  const run = (text, opt = {}) => new TextRun({ text: str(text), font: FONT, size: SZ, color: '000000', ...opt });
+  const p = (text, opt = {}) => new Paragraph({ spacing: { before: 20, after: 20, line: 276 }, ...opt, children: Array.isArray(text) ? text : [run(text)] });
+  const pInd = text => p(text, { indent: { left: 340 } });
+  const pBul = arr => {
+    const clean = (Array.isArray(arr) ? arr : []).map(x => str(x).trim()).filter(Boolean);
+    if (!clean.length) return [pInd('-')];
+    return clean.map(x => p(x, { bullet: { level: 0 }, alignment: AlignmentType.JUSTIFIED, spacing: { before: 30, after: 30, line: 276 } }));
   };
-  const outerZeroLayout = {
-    hLineWidth: () => 0.8, vLineWidth: () => 0.8,
-    hLineColor: () => '#000', vLineColor: () => '#000',
-    paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
-  };
-  const innerSplitLayout = {
-    hLineWidth: (i, n) => (i === 0 || i === n.table.body.length) ? 0 : 0.8,
-    vLineWidth: () => 0,
-    hLineColor: () => '#000',
-    paddingLeft: () => 6, paddingRight: () => 6, paddingTop: () => 4.5, paddingBottom: () => 4.5
-  };
-  const noPadNoBorder = {
-    hLineWidth: () => 0, vLineWidth: () => 0,
-    paddingLeft: () => 0, paddingRight: () => 0, paddingTop: () => 0, paddingBottom: () => 0
-  };
-  const ulBlock = items => {
-    const clean = (Array.isArray(items) ? items : []).map(x => str(x).trim()).filter(Boolean);
-    if (!clean.length) return { text: '-', margin: [16, 2, 0, 0] };
-    return { ul: clean.map(x => ({ text: x, alignment: 'justify', margin: [0, 1, 0, 1] })), margin: [14, 3, 0, 2] };
-  };
-  const cell = body => ({ ...body, margin: [6, 4.5, 6, 4.5] });
-
-  const content = [];
-  list.forEach((r, idx) => {
-    const jk = str(r.jenis_kegiatan), jt = str(r.jenis_tugas), kel = str(r.kelurahan), kec = str(r.kecamatan), t = tgl(r.jadwal_pelaksanaan);
-    const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
-    const hasilItems = [`Telah dilaksanakan ${jk} ${str(r.jumlah_sampel)} responden sampel ${jk} di ${lok}.`, ...(Array.isArray(r.hasil_kegiatan) ? r.hasil_kegiatan : [])];
-
-    const dokList = Array.isArray(r.dokumentasi) ? r.dokumentasi : [];
-    let fotoBlock;
-    if (!dokList.length) {
-      fotoBlock = { text: 'Tidak ada foto', color: '#5f6075', fontSize: 10, margin: [0, 4, 0, 2] };
-    } else {
-      const photoRows = [];
-      for (let i = 0; i < dokList.length; i += 2) {
-        const makeCell = d => {
-          if (!d) return '';
-          const fid = str(d.file_id).trim();
-          const img = fid && fotoMap.get(fid);
-          if (img) return { image: img, width: 242, height: 168 };
-          const reason = (fid && fotoErrs.get(fid)) ? '\n(' + fotoErrs.get(fid) + ')' : '';
-          return {
-            table: { widths: ['*'], body: [[{ text: 'Foto tidak dapat dimuat:\n' + str(d.file_name || fid) + reason, color: '#5f6075', fontSize: 9, alignment: 'center', margin: [8, 58, 8, 58] }]] },
-            layout: { hLineWidth: () => 0.6, vLineWidth: () => 0.6, hLineColor: () => '#888', vLineColor: () => '#888' }
-          };
-        };
-        photoRows.push([makeCell(dokList[i]), '', makeCell(dokList[i + 1])]);
-      }
-      fotoBlock = {
-        margin: [0, 5, 0, 2],
-        layout: { ...noPadNoBorder, paddingBottom: (i, n) => i < n.table.body.length - 1 ? 6 : 0 },
-        table: { widths: [242, 8, 242], dontBreakRows: true, body: photoRows }
-      };
-    }
-
-    content.push(
-      { text: 'LAPORAN PERJALANAN DINAS', alignment: 'center', fontSize: 12, margin: [0, 0, 0, 8], pageBreak: idx > 0 ? 'before' : undefined },
-      {
-        margin: [0, 0, 0, 14],
-        layout: boxLayout,
-        table: {
-          widths: ['20%', '30%', '20%', '30%'],
-          dontBreakRows: true,
-          body: [
-            [{ text: 'A. DATA UMUM', colSpan: 4, alignment: 'center' }, {}, {}, {}],
-            ['1. Nama Pelaksana', str(r.nama_pelaksana), '4. Jadwal Pelaksanaan', t],
-            ['2. Kegiatan', str(r.kegiatan), '5. Program yang membiayai', str(r.program)],
-            ['3. Tujuan', `${jt} ${jk}`.trim(), '6. Komponen', str(r.komponen)]
-          ]
-        }
-      },
-      {
-        layout: outerZeroLayout,
-        table: {
-          widths: ['*'],
-          dontBreakRows: true,
-          body: [
-            [cell({ text: 'B. URAIAN PEKERJAAN (RINGKASAN HASIL)', alignment: 'center' })],
-            [cell({ stack: ['1. Tujuan Utama Perjalanan Dinas:', { text: `Pelaksanaan ${jt} ${jk} di ${lok}`, margin: [16, 2, 0, 0] }] })],
-            [cell({ stack: [
-              `2. Kegiatan dilaksanakan di ${lok}:`,
-              { margin: [16, 2, 0, 0], layout: noPadNoBorder, table: { widths: [95, '*'], body: [['Tanggal berangkat', `: ${t}`], ['Tanggal pulang', `: ${t}`]] } }
-            ] })],
-            [cell({ stack: ['3. Hasil Kegiatan:', ulBlock(hasilItems)] })],
-            [cell({ stack: ['4. Permasalahan yang ditemui', ulBlock(r.permasalahan)] })],
-            [cell({ stack: ['5. Rekomendasi yang Disampaikan:', ulBlock(r.rekomendasi)] })],
-            [cell({ stack: ['6. Progress Kegiatan:', { text: `Progres pelaksanaan ${jt} ${jk} telah selesai sebanyak ${str(r.jumlah_sampel)} responden.`, margin: [16, 2, 0, 0] }] })],
-            [cell({ stack: ['7. Dokumentasi', fotoBlock] })],
-            [{
-              layout: innerSplitLayout,
-              table: {
-                widths: ['*'],
-                dontBreakRows: true,
-                body: [
-                  [{ text: 'C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI', alignment: 'center' }],
-                  [{ text: `${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat)}`, alignment: 'center' }]
-                ]
-              }
-            }],
-            [{
-              layout: innerSplitLayout,
-              table: {
-                widths: ['*'],
-                dontBreakRows: true,
-                body: [
-                  [{ text: 'D. LEGALITAS', alignment: 'center' }],
-                  [{
-                    layout: noPadNoBorder,
-                    table: {
-                      widths: ['50%', '50%'],
-                      body: [[
-                        { text: 'Mengetahui,\nKepala BPS Kota Parepare\n\n\n\n\nDian Ernawaty, S.ST., M.A.P.\nNIP. 19850324 200801 2 002', alignment: 'center', margin: [0, 2, 0, 2] },
-                        { text: `PELAKSANA TUGAS\n\n\n\n\n\n${str(r.nama_pelaksana)}`, alignment: 'center', margin: [0, 2, 0, 2] }
-                      ]]
-                    }
-                  }]
-                ]
-              }
-            }]
-          ]
-        }
-      }
-    );
+  const cell = (children, opt = {}) => new TableCell({
+    margins: PAD, verticalAlign: VerticalAlign.TOP,
+    children: Array.isArray(children) ? children : [p(children)],
+    ...opt
   });
 
-  return {
-    pageSize: 'A4',
-    pageMargins: [42.5, 42.5, 42.5, 42.5],
-    defaultStyle: { font: 'Roboto', fontSize: 11, lineHeight: 1.3, color: '#000' },
-    content
-  };
+  const sections = list.map(r => {
+    const jk = str(r.jenis_kegiatan), jt = str(r.jenis_tugas), kel = str(r.kelurahan), kec = str(r.kecamatan), t = tgl(r.jadwal_pelaksanaan);
+    const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
+    const hasilItems = [
+      `Telah dilaksanakan ${jt} ${jk} sebanyak ${str(r.jumlah_sampel)} responden di ${lok}.`,
+      ...(Array.isArray(r.hasil_kegiatan) ? r.hasil_kegiatan : [])
+    ];
+
+    const dokList = Array.isArray(r.dokumentasi) ? r.dokumentasi : [];
+    const fotoChildren = [p('7. Dokumentasi')];
+    if (!dokList.length) {
+      fotoChildren.push(p([run('Tidak ada foto', { color: '5F6075', size: 20 })], { spacing: { before: 60, after: 40 } }));
+    } else {
+      const pRows = [];
+      for (let i = 0; i < dokList.length; i += 2) {
+        const makeFotoCell = d => {
+          if (!d) return new TableCell({ margins: { top: 40, bottom: 40, left: 60, right: 60 }, width: { size: 4990, type: WidthType.DXA }, children: [p('')] });
+          const fid = str(d.file_id).trim();
+          const f = fid && fotoMap.get(fid);
+          if (f) {
+            const sc = Math.min(310 / f.w, 290 / f.h);
+            return new TableCell({
+              margins: { top: 40, bottom: 40, left: 60, right: 60 },
+              width: { size: 4990, type: WidthType.DXA },
+              verticalAlign: VerticalAlign.CENTER,
+              children: [new Paragraph({
+                alignment: AlignmentType.CENTER,
+                spacing: { before: 20, after: 20 },
+                children: [new ImageRun({ data: f.bytes, transformation: { width: Math.round(f.w * sc), height: Math.round(f.h * sc) } })]
+              })]
+            });
+          }
+          const reason = (fid && fotoErrs.get(fid)) ? ' (' + fotoErrs.get(fid) + ')' : '';
+          return new TableCell({
+            margins: { top: 80, bottom: 80, left: 80, right: 80 },
+            width: { size: 4990, type: WidthType.DXA },
+            verticalAlign: VerticalAlign.CENTER,
+            children: [p([run('Foto tidak dapat dimuat: ' + str(d.file_name || fid) + reason, { color: '5F6075', size: 18 })], { alignment: AlignmentType.CENTER })]
+          });
+        };
+        pRows.push(new TableRow({ cantSplit: true, children: [makeFotoCell(dokList[i]), makeFotoCell(dokList[i + 1])] }));
+      }
+      fotoChildren.push(new Table({
+        width: { size: 9980, type: WidthType.DXA },
+        columnWidths: [4990, 4990],
+        borders: NONE_BDR,
+        rows: pRows
+      }));
+      fotoChildren.push(p('', { spacing: { before: 0, after: 0 } }));
+    }
+
+    const tableA = new Table({
+      width: { size: 10206, type: WidthType.DXA },
+      columnWidths: [2041, 3062, 2041, 3062],
+      borders: TBL_BDR,
+      rows: [
+        new TableRow({ cantSplit: true, children: [cell([p('A. DATA UMUM', { alignment: AlignmentType.CENTER })], { columnSpan: 4, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [
+          cell('1. Nama Pelaksana', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(r.nama_pelaksana, { width: { size: 3062, type: WidthType.DXA } }),
+          cell('4. Jadwal Pelaksanaan', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(t, { width: { size: 3062, type: WidthType.DXA } })
+        ] }),
+        new TableRow({ cantSplit: true, children: [
+          cell('2. Kegiatan', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(r.kegiatan, { width: { size: 3062, type: WidthType.DXA } }),
+          cell('5. Program yang membiayai', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(r.program, { width: { size: 3062, type: WidthType.DXA } })
+        ] }),
+        new TableRow({ cantSplit: true, children: [
+          cell('3. Tujuan', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(`${jt} ${jk}`.trim(), { width: { size: 3062, type: WidthType.DXA } }),
+          cell('6. Komponen', { width: { size: 2041, type: WidthType.DXA } }),
+          cell(r.komponen, { width: { size: 3062, type: WidthType.DXA } })
+        ] })
+      ]
+    });
+
+    const tableB = new Table({
+      width: { size: 10206, type: WidthType.DXA },
+      columnWidths: [5103, 5103],
+      borders: TBL_BDR,
+      rows: [
+        new TableRow({ cantSplit: true, children: [cell([p('B. URAIAN PEKERJAAN (RINGKASAN HASIL)', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('1. Tujuan Utama Perjalanan Dinas:'), pInd(`Pelaksanaan ${jt} ${jk} di ${lok}`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p(`2. Kegiatan dilaksanakan di ${lok}:`), pInd(`Tanggal berangkat : ${t}`), pInd(`Tanggal pulang     : ${t}`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('3. Hasil Kegiatan:'), ...pBul(hasilItems)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('4. Permasalahan yang ditemui:'), ...pBul(r.permasalahan)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('5. Rekomendasi yang Disampaikan:'), ...pBul(r.rekomendasi)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('6. Progress Kegiatan:'), pInd(`${jt} ${jk} di ${str(r.rt_rw)} Sub ${fmtSub(r.kode_sub_sls)} telah selesai dilaksanakan sebesar ${str(r.persentase)} persen.`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell(fotoChildren, { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p(`${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat)}`, { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('D. LEGALITAS', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [
+          cell([p('Mengetahui,', { alignment: AlignmentType.CENTER }), p('Kepala BPS Kota Parepare', { alignment: AlignmentType.CENTER })], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER }),
+          cell([p('PELAKSANA TUGAS', { alignment: AlignmentType.CENTER })], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER })
+        ] }),
+        new TableRow({
+          cantSplit: true,
+          height: { value: 1950, rule: HeightRule.ATLEAST },
+          children: [
+            cell([
+              p([run('Dian Ernawaty, S.ST., M.A.P.', { underline: { type: UnderlineType.SINGLE } })], { alignment: AlignmentType.CENTER, spacing: { before: 1100, after: 20 } }),
+              p('NIP. 19850324 200801 2 002', { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 60 } })
+            ], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM }),
+            cell([
+              p([run(r.nama_pelaksana, { underline: { type: UnderlineType.SINGLE } })], { alignment: AlignmentType.CENTER, spacing: { before: 1100, after: 180 } })
+            ], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.BOTTOM })
+          ]
+        })
+      ]
+    });
+
+    return {
+      properties: {
+        page: {
+          size: { width: 11906, height: 16838 }, // A4 (210mm x 297mm)
+          margin: { top: 850, bottom: 850, left: 850, right: 850 } // 15mm
+        }
+      },
+      children: [
+        p('LAPORAN PERJALANAN DINAS', { alignment: AlignmentType.CENTER, spacing: { before: 0, after: 140 } }),
+        tableA,
+        p('', { spacing: { before: 0, after: 140 } }),
+        tableB
+      ]
+    };
+  });
+
+  return new Document({ sections });
 }
 
-$('#gen').onclick = async () => {
-  const btn = $('#gen');
-  if (!window.pdfMake) return toast('Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
-  const ch = pvIds.map(id => rows.find(r => r.id === id)).filter(Boolean);
-  if (!ch.length) return toast('Tidak ada laporan untuk di-generate.');
-  btn.disabled = true; btn.textContent = 'Menyiapkan PDF…';
+$('#dlw').onclick = async () => {
+  const btn = $('#dlw');
+  if (!window.docx) return toast('Library Word belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  if (!pvRows.length) return toast('Tidak ada laporan untuk diunduh.');
+  btn.disabled = true; btn.textContent = 'Menyiapkan Word…';
   try {
-    const { map: fotoMap, errs: fotoErrs, missing } = await preloadFotos(ch, (done, total) => {
+    const { map: fotoMap, errs: fotoErrs, missing } = await preloadFotosWord(pvRows, (done, total) => {
       btn.textContent = `Memuat foto (${done}/${total})…`;
     });
-    btn.textContent = 'Membuat PDF…';
-    const docDef = buildPdfDoc(ch, fotoMap, fotoErrs);
-    const blob = await new Promise((resolve, reject) => {
-      try { pdfMake.createPdf(docDef).getBlob(resolve); } catch (err) { reject(err); }
-    });
-    const now = new Date().toISOString();
-    const res = await api('/rest/v1/jejak_perjadin?id=in.(' + pvIds.join(',') + ')', { method: 'PATCH', body: JSON.stringify({ status: 'Generated', generated_at: now }) });
-    if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
-    rows.forEach(r => { if (pvIds.includes(r.id)) { r.status = 'Generated'; r.generated_at = now; } }); draw();
+    btn.textContent = 'Membuat Word…';
+    const doc = buildWordDoc(pvRows, fotoMap, fotoErrs);
+    const blob = await window.docx.Packer.toBlob(doc);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url; a.download = pdfFileName(ch);
+    a.href = url; a.download = wordFileName(pvRows);
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     if (missing) {
       const firstErr = [...fotoErrs.values()][0] || 'tidak diketahui';
-      toast(`PDF diunduh & ditandai Generated, namun ${missing} foto gagal dimuat: ${firstErr}`, 8000);
+      toast(`Word berhasil diunduh, namun ${missing} foto gagal dimuat: ${firstErr}`, 7000);
     } else {
-      toast('PDF berhasil diunduh & laporan ditandai Generated.');
+      toast('File Word (.docx) berhasil diunduh.');
     }
-  } catch (e) { toast('Gagal generate: ' + e.message); }
-  finally { btn.disabled = false; btn.textContent = 'Generate PDF'; }
+  } catch (e) { toast('Gagal membuat Word: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Download Word'; }
 };
 
 // ---------- Jenis kegiatan ----------
+const ICO_EDIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const ICO_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+const SW_INNER = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><svg class="xx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg><i></i>';
+let kegItems = [];
+
 async function loadKeg() {
-  try { keg = (await api('/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc')).map(x => x.kegiatan); } catch (e) { return toast('Gagal memuat kegiatan: ' + e.message); }
-  $('#kg').innerHTML = keg.map((k, i) => `<tr><td>${esc(k)}</td><td><button data-e="${i}">Ubah</button> <button class="dng" data-d="${i}">Hapus</button></td></tr>`).join('') || '<tr><td colspan="2" class="mut">Belum ada kegiatan.</td></tr>';
+  try {
+    let data;
+    try { data = await api('/rest/v1/jejak_master_kegiatan?select=kegiatan,aktif&order=kegiatan.asc'); }
+    catch (_) { data = (await api('/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc')).map(x => ({ kegiatan: x.kegiatan, aktif: true })); }
+    kegItems = data.map(x => ({ kegiatan: x.kegiatan, aktif: x.aktif !== false }));
+    keg = kegItems.map(x => x.kegiatan);
+  } catch (e) { return toast('Gagal memuat kegiatan: ' + e.message); }
+  fillFilters();
+  $('#kg').innerHTML = kegItems.map((it, i) => `<tr>
+    <td><span class="${it.aktif ? '' : 'keg-off'}">${esc(it.kegiatan)}</span>${it.aktif ? '' : '<span class="tag-off">Nonaktif</span>'}</td>
+    <td><div class="acts">
+      <button type="button" role="switch" aria-checked="${it.aktif}" class="sw${it.aktif ? ' on' : ''}" data-t="${i}" aria-label="${it.aktif ? 'Nonaktifkan kegiatan' : 'Aktifkan kegiatan'}" title="${it.aktif ? 'Aktif — klik untuk menonaktifkan dari form petugas' : 'Nonaktif — klik untuk mengaktifkan kembali'}">${SW_INNER}</button>
+      <button type="button" class="ico" data-e="${i}" aria-label="Ubah kegiatan" title="Ubah">${ICO_EDIT}</button>
+      <button type="button" class="ico dng" data-d="${i}" aria-label="Hapus kegiatan" title="Hapus">${ICO_TRASH}</button>
+    </div></td></tr>`).join('') || '<tr><td colspan="2" class="mut">Belum ada kegiatan.</td></tr>';
 }
 const kq = k => '/rest/v1/jejak_master_kegiatan?kegiatan=eq.' + encodeURIComponent(k);
 $('#ak').onclick = async () => { const v = $('#nk').value.trim(); if (!v) return toast('Isi nama kegiatan');
   if (keg.some(k => k.toLowerCase() === v.toLowerCase())) return toast('Kegiatan sudah ada');
   try { await api('/rest/v1/jejak_master_kegiatan', { method: 'POST', body: JSON.stringify({ kegiatan: v }) }); $('#nk').value = ''; loadKeg(); } catch (e) { toast('Gagal: ' + e.message); } };
 $('#kg').onclick = async e => {
-  const ed = e.target.dataset.e, dl = e.target.dataset.d;
+  const b = e.target.closest('button'); if (!b) return;
+  const tg = b.dataset.t, ed = b.dataset.e, dl = b.dataset.d;
   try {
-    if (ed != null) { const n = (prompt('Ubah nama kegiatan:', keg[ed]) || '').trim(); if (n && n !== keg[ed]) { await api(kq(keg[ed]), { method: 'PATCH', body: JSON.stringify({ kegiatan: n }) }); loadKeg(); } }
-    if (dl != null && confirm('Hapus kegiatan "' + keg[dl] + '"?')) { await api(kq(keg[dl]), { method: 'DELETE' }); loadKeg(); }
-  } catch (er) { toast('Gagal: ' + er.message); }
+    if (tg != null) {
+      const it = kegItems[tg], next = !it.aktif;
+      await api(kq(it.kegiatan), { method: 'PATCH', body: JSON.stringify({ aktif: next }) });
+      toast(next ? `"${it.kegiatan}" diaktifkan kembali.` : `"${it.kegiatan}" dinonaktifkan dari form petugas.`);
+      loadKeg();
+    }
+    if (ed != null) { const cur = kegItems[ed].kegiatan, n = (prompt('Ubah nama kegiatan:', cur) || '').trim(); if (n && n !== cur) { await api(kq(cur), { method: 'PATCH', body: JSON.stringify({ kegiatan: n }) }); loadKeg(); } }
+    if (dl != null && confirm('Hapus kegiatan "' + kegItems[dl].kegiatan + '"?')) { await api(kq(kegItems[dl].kegiatan), { method: 'DELETE' }); loadKeg(); }
+  } catch (er) {
+    const m = er.message || '';
+    toast(/aktif/i.test(m) ? 'Kolom "aktif" belum ada di tabel jejak_master_kegiatan. Jalankan perintah ALTER TABLE di schema.sql dulu.' : 'Gagal: ' + m, 6000);
+  }
 };
 
 async function start() {
