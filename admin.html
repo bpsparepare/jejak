@@ -23,6 +23,29 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;border
 button{font:600 .9rem Inter;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 .pri{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 18px rgba(108,92,231,.3)}
+.okbtn{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 8px 18px rgba(31,138,91,.28)}
+#gd_pop{position:fixed;inset:0;background:rgba(11,11,20,.48);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:80}
+#gd_pop.on{display:grid}
+#gd_pop .mbox{width:100%;max-width:480px;background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(11,11,20,.28);text-align:center}
+#gd_pop .ic{width:58px;height:58px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center}
+#gd_pop .ic.ask{background:#f0edfd;color:var(--p2)}
+#gd_pop .ic.ld{background:#f0edfd;color:var(--p)}
+#gd_pop .ic.ok{background:#e4f6ec;color:var(--ok)}
+#gd_pop .ic.er{background:#fdeceb;color:var(--err)}
+#gd_pop .spn{width:28px;height:28px;border:3.5px solid var(--line);border-top-color:var(--p);border-radius:50%;animation:gdspin .8s linear infinite}
+@keyframes gdspin{to{transform:rotate(360deg)}}
+#gd_pop h3{font:600 1.22rem/1.3 Outfit,sans-serif;margin:0 0 6px}
+#gd_pop .desc{color:var(--mut);font-size:.92rem;margin:0}
+#gd_pop .fld{text-align:left;margin-top:16px}
+#gd_pop .ferr{color:var(--err);font-size:.84rem;margin-top:6px;display:none}
+#gd_pop .pbar{height:7px;background:var(--line);border-radius:99px;overflow:hidden;margin:18px 0 0;display:none}
+#gd_pop .pbar i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .25s}
+#gd_pop .rlist{text-align:left;margin:16px 0 0;padding:10px 14px;max-height:220px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:#f9f8fe;font-size:.86rem;display:none}
+#gd_pop .rlist ul{margin:0;padding-left:18px}
+#gd_pop .rlist li{margin:5px 0}
+#gd_pop .rlist a{color:var(--p2);font-weight:600;word-break:break-word}
+#gd_pop .mact{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+#gd_pop .mact .btn-link{display:inline-flex;align-items:center;text-decoration:none;font:600 .9rem Inter;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px}
 .dng{color:var(--err)}
 .acts{display:inline-flex;gap:8px;align-items:center}
 .ico{width:36px;height:36px;padding:0;display:inline-grid;place-items:center}
@@ -107,6 +130,7 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
    <div class="bar" style="margin:14px 0 0">
     <button id="sv">Simpan ke laporan terpilih</button>
     <button class="pri" id="pvb">Preview laporan</button>
+    <button class="okbtn" id="gd_up">Upload ke Google Drive</button>
     <span class="mut">Isian ini berlaku untuk semua laporan yang dipilih.</span>
    </div>
   </div>
@@ -141,6 +165,22 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
   <button id="dlw">Download Word</button><button class="pri" id="prt">Cetak</button></div>
  <div id="sheets"></div>
 </div>
+<div id="gd_pop" role="dialog" aria-modal="true" aria-labelledby="gd_title">
+ <div class="mbox">
+  <div class="ic ask" id="gd_ic"></div>
+  <h3 id="gd_title">Upload ke Google Drive</h3>
+  <p class="desc" id="gd_desc"></p>
+  <div class="fld" id="gd_fld">
+   <label for="gd_url">Link folder Google Drive tujuan</label>
+   <input id="gd_url" type="url" placeholder="https://drive.google.com/drive/folders/...">
+   <div class="ferr" id="gd_err"></div>
+   <div class="mut" style="margin-top:6px">Pastikan folder Google Drive dibagikan dengan akses <b>Siapa saja yang memiliki link</b> sebagai <b>Editor</b>.</div>
+  </div>
+  <div class="pbar" id="gd_pbar"><i></i></div>
+  <div class="rlist" id="gd_list"></div>
+  <div class="mact" id="gd_act"></div>
+ </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -148,12 +188,13 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
 const SUPABASE_URL = 'https://qmqpqrqerhlxbbkxbghw.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtcXBxcnFlcmhseGJia3hiZ2h3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5NDQwMjEsImV4cCI6MjEwOTUyMDAyMX0.4aGnivWw_a-VenVSBiOW3ER_i9LwIz-J4QAURFY6U-w';
 const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxQVNQKjfZd9WfwTvyHtc3RxavTOcikTqr9Pe1o-60a_H7ZjvjRb6DDBamLqGCw8mZ-3w/exec';
+const APPS_SCRIPT_DOC_URL = 'https://script.google.com/macros/s/AKfycby11A3fwn09DJ-yWIhFmT2ECo35IB4tfPGivPn6qKeXShjafs9zVxJlRevU5D6Fy_5Skw/exec'; // URL Web App dari apps-script-docs.gs (akun Google B) untuk upload Google Docs
 // ===================================================
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let tok = sessionStorage.getItem('jejak_tok'), rows = [], sel = new Set(), keg = [];
+let tok = sessionStorage.getItem('jejak_tok'), rows = [], sel = new Set(), keg = [], uploading = false;
 const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-const tgl = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return +dd + ' ' + BLN[m - 1] + ' ' + y; };
+const tgl = d => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return (+dd || '') + ' ' + (BLN[m - 1] || '') + ' ' + (y || ''); };
 function toast(t, ms = 3500) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); }
 
 async function api(path, opt = {}) {
@@ -226,7 +267,7 @@ function draw() {
    <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Belum ada laporan.</td></tr>';
   $('#all').checked = v.length && v.every(r => sel.has(r.id));
   $('#ns').textContent = '· ' + sel.size + ' dipilih';
-  ['sv', 'pvb'].forEach(i => $('#' + i).disabled = !sel.size);
+  ['sv', 'pvb', 'gd_up'].forEach(i => $('#' + i).disabled = uploading || !sel.size);
   const ch = rows.filter(r => sel.has(r.id)); // isi otomatis bila seragam & belum diketik admin
   ['kegiatan', 'program', 'komponen'].forEach(k => {
     const el = $('#f_' + k);
@@ -245,7 +286,19 @@ async function save() {
   const b = { kegiatan: $('#f_kegiatan').value.trim() || null, program: $('#f_program').value.trim() || null, komponen: $('#f_komponen').value.trim() || null };
   const ids = [...sel]; const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify(b) });
   if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
-  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); draw();
+  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); dirty.clear(); draw();
+}
+async function saveBeforeAction() {
+  const fields = ['kegiatan', 'program', 'komponen'];
+  if (fields.every(k => $('#f_' + k).value.trim())) { await save(); return; }
+  if (!dirty.size) return;
+  const b = {};
+  dirty.forEach(k => { b[k] = $('#f_' + k).value.trim() || null; });
+  const ids = [...sel];
+  const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify(b) });
+  if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); });
+  dirty.clear(); draw();
 }
 $('#sv').onclick = async () => { try { await save(); toast('Tersimpan untuk ' + sel.size + ' laporan'); } catch (e) { toast('Gagal menyimpan: ' + e.message); } };
 
@@ -341,7 +394,7 @@ function paginatePreview(loading = false) {
 }
 
 $('#pvb').onclick = async () => {
-  try { await save(); } catch (e) { return toast('Gagal menyimpan: ' + e.message); }
+  try { await saveBeforeAction(); } catch (e) { return toast('Gagal menyimpan: ' + e.message); }
   const ch = rows.filter(r => sel.has(r.id));
   const kurang = ch.filter(r => !r.kegiatan || !r.program || !r.komponen);
   if (kurang.length) return toast('Isi Kegiatan, Program, dan Komponen dulu (' + kurang.length + ' laporan belum lengkap)');
@@ -624,6 +677,188 @@ $('#dlw').onclick = async () => {
   } catch (e) { toast('Gagal membuat Word: ' + e.message); }
   finally { btn.disabled = false; btn.textContent = 'Download Word'; }
 };
+
+// ---------- Upload Google Docs ke Google Drive (Popup 3-Tahap) ----------
+const GD_ICO = {
+  ask: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><path d="M12 11v6"/><path d="m9 14 3-3 3 3"/></svg>',
+  ld: '<span class="spn" aria-hidden="true"></span>',
+  ok: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+  er: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>'
+};
+const gdPop = $('#gd_pop'), gdUrlEl = $('#gd_url'), gdErrEl = $('#gd_err');
+let gdRowsPending = [];
+
+gdUrlEl.addEventListener('input', () => { gdErrEl.style.display = 'none'; });
+
+function extractFolderId(input) {
+  const s = str(input).trim();
+  if (!s) return '';
+  let m = s.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  m = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+  if (m) return m[1];
+  if (/^[a-zA-Z0-9_-]{10,}$/.test(s)) return s;
+  return '';
+}
+
+function gdriveDocName(r) {
+  const tugas = [str(r.jenis_tugas).trim(), str(r.jenis_kegiatan).trim()].filter(Boolean).join(' ');
+  const pelaksana = [str(r.nama_pelaksana).trim(), tgl(r.jadwal_pelaksanaan)].filter(Boolean).join(' ');
+  const suffix = [tugas, pelaksana].filter(Boolean).join(' - ');
+  return ('6. Laporan Translok ' + suffix).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+}
+
+const blobToB64 = blob => new Promise((res, rej) => {
+  const fr = new FileReader();
+  fr.onload = () => res(String(fr.result || '').split(',')[1] || '');
+  fr.onerror = () => rej(new Error('Gagal membaca data dokumen'));
+  fr.readAsDataURL(blob);
+});
+
+function closeGdPop() {
+  if (uploading) return;
+  gdPop.classList.remove('on');
+}
+gdPop.addEventListener('click', e => { if (e.target === gdPop) closeGdPop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && gdPop.classList.contains('on')) closeGdPop(); });
+
+function showGdAsk(ch) {
+  gdRowsPending = ch;
+  $('#gd_ic').className = 'ic ask';
+  $('#gd_ic').innerHTML = GD_ICO.ask;
+  $('#gd_title').textContent = 'Upload ke Google Drive';
+  $('#gd_desc').textContent = `${ch.length} laporan terpilih akan diunggah sebagai Google Docs terpisah.`;
+  $('#gd_fld').style.display = 'block';
+  gdUrlEl.value = '';
+  gdErrEl.style.display = 'none';
+  $('#gd_pbar').style.display = 'none';
+  $('#gd_list').style.display = 'none';
+  $('#gd_act').innerHTML = '<button type="button" id="gd_cancel">Batal</button><button type="button" class="okbtn" id="gd_go">Mulai Upload</button>';
+  $('#gd_cancel').onclick = closeGdPop;
+  $('#gd_go').onclick = startGdUpload;
+  gdPop.classList.add('on');
+  setTimeout(() => gdUrlEl.focus(), 30);
+}
+
+function setGdLoading(desc, pct) {
+  const ic = $('#gd_ic');
+  if (ic.className !== 'ic ld') { ic.className = 'ic ld'; ic.innerHTML = GD_ICO.ld; }
+  $('#gd_title').textContent = 'Mengunggah ke Google Drive…';
+  $('#gd_desc').textContent = desc;
+  $('#gd_fld').style.display = 'none';
+  $('#gd_list').style.display = 'none';
+  $('#gd_act').innerHTML = '';
+  const pb = $('#gd_pbar');
+  pb.style.display = 'block';
+  pb.firstElementChild.style.width = Math.max(4, Math.min(100, pct)) + '%';
+}
+
+function showGdDone(type, title, desc, itemsHtml, folderHref) {
+  $('#gd_ic').className = 'ic ' + type;
+  $('#gd_ic').innerHTML = GD_ICO[type];
+  $('#gd_title').textContent = title;
+  $('#gd_desc').textContent = desc;
+  $('#gd_fld').style.display = 'none';
+  $('#gd_pbar').style.display = 'none';
+  const lst = $('#gd_list');
+  if (itemsHtml) { lst.innerHTML = itemsHtml; lst.style.display = 'block'; }
+  else lst.style.display = 'none';
+  $('#gd_act').innerHTML =
+    (folderHref ? `<a class="btn-link" href="${esc(folderHref)}" target="_blank" rel="noopener">Buka Folder Drive</a>` : '') +
+    `<button type="button" class="${type === 'ok' ? 'okbtn' : 'pri'}" id="gd_ok">${type === 'ok' ? 'Selesai' : 'Tutup'}</button>`;
+  $('#gd_ok').onclick = closeGdPop;
+  $('#gd_ok').focus();
+}
+
+gdUrlEl.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && gdPop.classList.contains('on') && !uploading && $('#gd_go')) {
+    e.preventDefault();
+    startGdUpload();
+  }
+});
+
+$('#gd_up').onclick = async () => {
+  if (!window.docx) return toast('Library Word belum termuat. Periksa koneksi internet lalu muat ulang halaman.');
+  if (!String(APPS_SCRIPT_DOC_URL || '').trim()) {
+    return toast('APPS_SCRIPT_DOC_URL di admin.html belum diisi.', 6000);
+  }
+  try { await saveBeforeAction(); } catch (e) { return toast('Gagal menyimpan: ' + e.message); }
+  const ch = rows.filter(r => sel.has(r.id));
+  if (!ch.length) return toast('Pilih minimal 1 laporan terlebih dahulu.');
+  const kurang = ch.filter(r => !r.kegiatan || !r.program || !r.komponen);
+  if (kurang.length) return toast('Isi Kegiatan, Program, dan Komponen dulu (' + kurang.length + ' laporan belum lengkap)');
+  showGdAsk(ch);
+};
+
+async function startGdUpload() {
+  const folderId = extractFolderId(gdUrlEl.value);
+  if (!folderId) {
+    gdErrEl.textContent = 'Masukkan link folder Google Drive yang valid.';
+    gdErrEl.style.display = 'block';
+    gdUrlEl.focus();
+    return;
+  }
+
+  const docEndpoint = String(APPS_SCRIPT_DOC_URL || '').trim();
+  const ch = gdRowsPending;
+  const folderHref = 'https://drive.google.com/drive/folders/' + encodeURIComponent(folderId);
+  uploading = true; draw();
+  setGdLoading(`Menyiapkan ${ch.length} laporan…`, 5);
+
+  const results = [];
+  try {
+    const { map: fotoMap, errs: fotoErrs, missing } = await preloadFotosWord(ch, (done, total) => {
+      const pct = 5 + Math.round((done / Math.max(1, total)) * 20);
+      setGdLoading(`Memuat foto dokumentasi (${done}/${total})…`, pct);
+    });
+
+    for (let i = 0; i < ch.length; i++) {
+      const r = ch[i];
+      const fileName = gdriveDocName(r);
+      const pct = 25 + Math.round((i / ch.length) * 70);
+      setGdLoading(`Mengunggah (${i + 1}/${ch.length}): ${fileName}…`, pct);
+      try {
+        const doc = buildWordDoc([r], fotoMap, fotoErrs);
+        const blob = await window.docx.Packer.toBlob(doc);
+        const b64 = await blobToB64(blob);
+        const resp = await fetch(docEndpoint, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'upload_doc', folder_id: folderId, file_name: fileName, data: b64 })
+        });
+        const txt = await resp.text();
+        let j;
+        try { j = JSON.parse(txt); } catch (_) { throw new Error('Apps Script tidak mengembalikan JSON (pastikan Apps Script sudah di-deploy ulang)'); }
+        if (!j.ok) throw new Error(j.error || 'Gagal mengunggah ke Google Drive');
+        results.push({ ok: true, name: j.file_name || fileName, link: j.view_link });
+      } catch (err) {
+        results.push({ ok: false, name: fileName, error: err.message || String(err) });
+      }
+    }
+    setGdLoading('Menyelesaikan unggahan…', 100);
+
+    const okList = results.filter(x => x.ok);
+    const errList = results.filter(x => !x.ok);
+    const listHtml = '<ul>' + results.map(x => x.ok
+      ? `<li>✓ <a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.name)}</a></li>`
+      : `<li style="color:var(--err)">✗ ${esc(x.name)} — ${esc(x.error)}</li>`
+    ).join('') + '</ul>';
+
+    uploading = false; draw();
+    if (!errList.length) {
+      const note = missing
+        ? `${okList.length} Google Docs berhasil diunggah, namun ${missing} foto gagal dimuat.`
+        : `${okList.length} laporan berhasil dibuat sebagai Google Docs di Google Drive.`;
+      showGdDone('ok', 'Berhasil Diunggah ke Google Drive!', note, listHtml, folderHref);
+    } else {
+      const title = okList.length ? 'Sebagian Berhasil Diunggah' : 'Gagal Mengunggah ke Google Drive';
+      const desc = `${okList.length} berhasil, ${errList.length} gagal diunggah.`;
+      showGdDone('er', title, desc, listHtml, okList.length ? folderHref : '');
+    }
+  } catch (e) {
+    uploading = false; draw();
+    showGdDone('er', 'Gagal Mengunggah ke Google Drive', e.message || String(e), '', '');
+  }
+}
 
 // ---------- Jenis kegiatan ----------
 const ICO_EDIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
