@@ -32,8 +32,21 @@ drop policy if exists "petugas boleh baca master kegiatan" on public.jejak_maste
 create policy "petugas boleh baca master kegiatan" on public.jejak_master_kegiatan
   for select to anon using (true);
 
+-- Master tugas: petugas (anon) hanya boleh membaca daftar jenis tugas.
+create table if not exists public.jejak_master_tugas (
+  tugas text primary key,
+  aktif boolean not null default true
+);
+insert into public.jejak_master_tugas (tugas) values ('Pemutakhiran'), ('Pendataan'), ('Pengawasan')
+  on conflict (tugas) do nothing;
+alter table public.jejak_master_tugas enable row level security;
+drop policy if exists "petugas boleh baca master tugas" on public.jejak_master_tugas;
+create policy "petugas boleh baca master tugas" on public.jejak_master_tugas
+  for select to anon using (true);
+
 -- ===== Admin JEJAK =====
 alter table public.jejak_perjadin
+  add column if not exists sampel_selesai int8,
   add column if not exists persentase numeric,
   add column if not exists rt_rw varchar,
   add column if not exists kode_sub_sls text,
@@ -90,9 +103,17 @@ drop policy if exists "admin kelola master kegiatan" on public.jejak_master_kegi
 
 create policy "admin baca laporan" on public.jejak_perjadin for select to anon using (public.jejak_is_admin());
 create policy "admin ubah laporan" on public.jejak_perjadin for update to anon using (public.jejak_is_admin()) with check (public.jejak_is_admin());
+drop policy if exists "admin hapus laporan" on public.jejak_perjadin;
+create policy "admin hapus laporan" on public.jejak_perjadin for delete to anon using (public.jejak_is_admin());
 drop policy if exists "admin tambah kegiatan" on public.jejak_master_kegiatan;
 create policy "admin tambah kegiatan" on public.jejak_master_kegiatan for insert to anon with check (public.jejak_is_admin());
 drop policy if exists "admin ubah kegiatan" on public.jejak_master_kegiatan;
 create policy "admin ubah kegiatan" on public.jejak_master_kegiatan for update to anon using (public.jejak_is_admin()) with check (public.jejak_is_admin());
 drop policy if exists "admin hapus kegiatan" on public.jejak_master_kegiatan;
 create policy "admin hapus kegiatan" on public.jejak_master_kegiatan for delete to anon using (public.jejak_is_admin());
+drop policy if exists "admin tambah tugas" on public.jejak_master_tugas;
+create policy "admin tambah tugas" on public.jejak_master_tugas for insert to anon with check (public.jejak_is_admin());
+drop policy if exists "admin ubah tugas" on public.jejak_master_tugas;
+create policy "admin ubah tugas" on public.jejak_master_tugas for update to anon using (public.jejak_is_admin()) with check (public.jejak_is_admin());
+drop policy if exists "admin hapus tugas" on public.jejak_master_tugas;
+create policy "admin hapus tugas" on public.jejak_master_tugas for delete to anon using (public.jejak_is_admin());

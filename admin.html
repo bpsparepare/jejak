@@ -20,10 +20,34 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 h2{font:600 1.35rem Outfit,sans-serif;margin:0 0 14px}
 input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;width:100%}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:none;border-color:var(--p);box-shadow:0 0 0 4px rgba(108,92,231,.18)}
+textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px rgba(192,38,30,.14)}
 button{font:600 .9rem Inter;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:9px 15px;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
 .pri{background:var(--p);border-color:var(--p);color:#fff;box-shadow:0 8px 18px rgba(108,92,231,.3)}
+.blubtn{background:#2563eb;border-color:#2563eb;color:#fff;box-shadow:0 8px 18px rgba(37,99,235,.28)}
 .okbtn{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 8px 18px rgba(31,138,91,.28)}
+.dngbtn{background:var(--err);border-color:var(--err);color:#fff;box-shadow:0 8px 18px rgba(192,38,30,.28)}
+.pri.gray,.okbtn.gray,.pri:disabled,.okbtn:disabled{background:#cbd5e1;border-color:#cbd5e1;color:#64748b;box-shadow:none;opacity:1;cursor:not-allowed}
+.b{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.Draft{background:#fff1dc;color:#9a5a00}.SiapCetak{background:#dbeafe;color:#1d4ed8}
+.dots{width:34px;height:34px;padding:0;border:1.5px solid transparent;background:transparent;border-radius:10px;display:inline-grid;place-items:center;color:var(--mut)}
+.dots:hover,.dots[aria-expanded="true"]{background:#f0edfd;border-color:var(--line);color:var(--ink)}
+.rmenu{position:fixed;min-width:190px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 16px 40px rgba(11,11,20,.18);display:none;z-index:70}
+.rmenu.on{display:block}
+.rmenu button{width:100%;border:0;background:none;padding:9px 12px;border-radius:9px;display:flex;align-items:center;gap:9px;font:500 .88rem Inter;text-align:left;color:var(--ink)}
+.rmenu button:hover{background:#f4f0fd}
+.rmenu button.dng{color:var(--err)}.rmenu button.dng:hover{background:#fdeceb}
+.rmenu hr{border:0;border-top:1px solid var(--line);margin:4px 6px}
+#cf_pop{position:fixed;inset:0;background:rgba(11,11,20,.48);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:90}
+#cf_pop.on{display:grid}
+#cf_pop .mbox{width:100%;max-width:420px;background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(11,11,20,.28);text-align:center}
+#cf_pop .ic{width:56px;height:56px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center}
+#cf_pop .ic.ok{background:#e4f6ec;color:var(--ok)}
+#cf_pop .ic.er{background:#fdeceb;color:var(--err)}
+#cf_pop h3{font:600 1.2rem/1.3 Outfit,sans-serif;margin:0 0 8px}
+#cf_pop .desc{color:var(--mut);font-size:.92rem;margin:0}
+#cf_pop .mact{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+#cf_pop .mact button{min-width:110px}
 #gd_pop{position:fixed;inset:0;background:rgba(11,11,20,.48);backdrop-filter:blur(4px);display:none;place-items:center;padding:20px;z-index:80}
 #gd_pop.on{display:grid}
 #gd_pop .mbox{width:100%;max-width:480px;background:#fff;border-radius:22px;padding:26px;box-shadow:0 24px 60px rgba(11,11,20,.28);text-align:center}
@@ -61,11 +85,18 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .keg-off{color:var(--mut);text-decoration:line-through}
 .tag-off{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:99px;font-size:.74rem;font-weight:600;background:#eceaf5;color:var(--mut);text-decoration:none}
 .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}.bar input,.bar select{width:auto;min-width:150px}.sp{flex:1}
+.bulk{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:#f4f0fd;border:1px solid var(--line)}
+.bulk b{color:var(--p2);font-size:.9rem;margin-right:4px}
+.bulk button{padding:7px 13px;font-size:.85rem}
 .dr{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.dr input[type=date]{min-width:142px}.dr span{color:var(--mut);font-size:.85rem}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
-td.c{width:36px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--p)}
+td.c{width:36px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--p);cursor:pointer}
+#rows tr[data-row]{cursor:pointer;transition:background .12s}
+#rows tr[data-row]:hover{background:#f5f3fe}
+#rows tr[data-row].sel{background:#efeafd}
+#rows tr[data-row].sel:hover{background:#e7e0fc}
 .mut{color:var(--mut);font-size:.85rem}
 .g3{display:flex;flex-direction:column;gap:12px}
 .g3 textarea{width:100%;min-width:240px;max-width:100%;min-height:46px;resize:both;display:block;line-height:1.4}
@@ -115,7 +146,7 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
 <div class="w" id="app" style="display:none">
  <header class="top">
   <div class="logo">JEJAK<small>Admin · BPS Kota Parepare</small></div>
-  <div class="tabs"><button class="on" data-t="lap">Kelola Laporan</button><button data-t="keg">Jenis Kegiatan</button></div>
+  <div class="tabs"><button class="on" data-t="lap">Kelola Laporan</button><button data-t="keg">Kelola Form</button></div>
   <button id="out">Keluar</button>
  </header>
 
@@ -128,7 +159,7 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
     <div><label for="f_komponen">Komponen</label><textarea id="f_komponen" rows="2"></textarea></div>
    </div>
    <div class="bar" style="margin:14px 0 0">
-    <button id="sv">Simpan ke laporan terpilih</button>
+    <button class="blubtn" id="sv">Simpan ke laporan terpilih</button>
     <button class="pri" id="pvb">Preview laporan</button>
     <button class="okbtn" id="gd_up">Upload ke Google Drive</button>
     <span class="mut">Isian ini berlaku untuk semua laporan yang dipilih.</span>
@@ -139,13 +170,21 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
     <input id="q" placeholder="Cari nama, kelurahan, kegiatan…">
     <select id="ft" aria-label="Filter jenis tugas"><option value="">Semua jenis tugas</option><option>Pemutakhiran</option><option>Pendataan</option><option>Pengawasan</option></select>
     <select id="fk" aria-label="Filter jenis kegiatan"><option value="">Semua jenis kegiatan</option></select>
+    <select id="fs" aria-label="Filter status"><option value="Draft" selected>Status: Draft</option><option value="Siap Cetak">Status: Siap Cetak</option><option value="">Semua status</option></select>
     <div class="dr"><input type="date" id="fd1" aria-label="Tanggal mulai" title="Tanggal mulai"><span>s/d</span><input type="date" id="fd2" aria-label="Tanggal akhir" title="Tanggal akhir"></div>
     <button type="button" id="fr" style="display:none">Reset</button>
     <span class="sp"></span><span class="mut" id="cnt"></span>
    </div>
+   <div class="bulk" id="bulkBar" style="display:none">
+    <b id="bulkCnt"></b>
+    <button type="button" class="blubtn" id="b_siap">Ubah ke Siap Cetak</button>
+    <button type="button" id="b_draft">Ubah ke Draft</button>
+    <span class="sp"></span>
+    <button type="button" id="b_clear">Batal pilih</button>
+   </div>
    <div class="tw"><table>
-    <thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Tanggal</th><th>Pelaksana</th><th>Kegiatan (survei)</th><th>Lokasi</th><th>Kegiatan / Program / Komponen</th></tr></thead>
-    <tbody id="rows"><tr><td colspan="6" class="mut">Memuat…</td></tr></tbody>
+    <thead><tr><th class="c"><input type="checkbox" id="all" aria-label="Pilih semua"></th><th>Tanggal</th><th>Pelaksana</th><th>Kegiatan (survei)</th><th>Lokasi</th><th>Kegiatan / Program / Komponen</th><th>Status</th><th style="width:48px"></th></tr></thead>
+    <tbody id="rows"><tr><td colspan="8" class="mut">Memuat…</td></tr></tbody>
    </table></div>
   </div>
  </section>
@@ -156,6 +195,12 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
    <div class="bar"><input id="nk" placeholder="Nama kegiatan baru" style="min-width:280px"><button class="pri" id="ak">Tambah</button></div>
    <div class="tw"><table style="min-width:0"><thead><tr><th>Kegiatan</th><th style="width:170px">Aksi</th></tr></thead><tbody id="kg"></tbody></table></div>
    <p class="mut">Mengubah nama tidak mengubah laporan yang sudah tersimpan. Kegiatan yang dinonaktifkan tidak akan muncul di dropdown form petugas.</p>
+  </div>
+  <div class="card">
+   <h2>Jenis tugas</h2>
+   <div class="bar"><input id="nt" placeholder="Nama jenis tugas baru" style="min-width:280px"><button class="pri" id="at">Tambah</button></div>
+   <div class="tw"><table style="min-width:0"><thead><tr><th>Jenis tugas</th><th style="width:170px">Aksi</th></tr></thead><tbody id="tg"></tbody></table></div>
+   <p class="mut">Mengubah nama tidak mengubah laporan yang sudah tersimpan. Jenis tugas yang dinonaktifkan tidak akan muncul di dropdown form petugas.</p>
   </div>
  </section>
 </div>
@@ -181,6 +226,15 @@ label{display:block;font-weight:600;font-size:.85rem;margin-bottom:4px}
   <div class="mact" id="gd_act"></div>
  </div>
 </div>
+<div id="rmenu" class="rmenu" role="menu"></div>
+<div id="cf_pop" role="dialog" aria-modal="true" aria-labelledby="cf_title">
+ <div class="mbox">
+  <div class="ic ok" id="cf_ic"></div>
+  <h3 id="cf_title"></h3>
+  <p class="desc" id="cf_desc"></p>
+  <div class="mact" id="cf_act"></div>
+ </div>
+</div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -192,7 +246,7 @@ const APPS_SCRIPT_DOC_URL = 'https://script.google.com/macros/s/AKfycby11A3fwn09
 // ===================================================
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let tok = sessionStorage.getItem('jejak_tok'), rows = [], sel = new Set(), keg = [], uploading = false;
+let tok = sessionStorage.getItem('jejak_tok'), rows = [], sel = new Set(), keg = [], tug = [], uploading = false;
 const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const tgl = d => { if (!d) return ''; const [y, m, dd] = String(d).slice(0, 10).split('-'); return (+dd || '') + ' ' + (BLN[m - 1] || '') + ' ' + (y || ''); };
 function toast(t, ms = 3500) { const e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); }
@@ -208,7 +262,7 @@ async function api(path, opt = {}) {
   if (!r.ok) throw new Error((await r.text()) || r.status);
   return r.status === 204 ? null : r.json();
 }
-function logout() { tok = null; sessionStorage.removeItem('jejak_tok'); $('#pv').style.display = 'none'; $('#app').style.display = 'none'; $('#login').style.display = 'block'; }
+function logout() { tok = null; sessionStorage.removeItem('jejak_tok'); closeRmenu(); $('#cf_pop').classList.remove('on'); $('#pv').style.display = 'none'; $('#app').style.display = 'none'; $('#login').style.display = 'block'; }
 $('#out').onclick = logout;
 $('#lg').onclick = async () => {
   try {
@@ -227,25 +281,83 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
 // ---------- Laporan ----------
 function fillFilters() {
   const curT = $('#ft').value, curK = $('#fk').value;
-  const tugas = [...new Set(['Pemutakhiran', 'Pendataan', 'Pengawasan', ...rows.map(r => (r.jenis_tugas || '').trim()).filter(Boolean)])];
+  const baseTugas = tug.length ? tug : ['Pemutakhiran', 'Pendataan', 'Pengawasan'];
+  const tugas = [...new Set([...baseTugas, ...rows.map(r => (r.jenis_tugas || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
   $('#ft').innerHTML = '<option value="">Semua jenis tugas</option>' + tugas.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
   if (tugas.includes(curT)) $('#ft').value = curT;
   const kList = [...new Set([...keg, ...rows.map(r => (r.jenis_kegiatan || '').trim()).filter(Boolean)])].sort((a, b) => a.localeCompare(b, 'id'));
   $('#fk').innerHTML = '<option value="">Semua jenis kegiatan</option>' + kList.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('');
   if (kList.includes(curK)) $('#fk').value = curK;
 }
+const hasKpk = r => !!(String(r.kegiatan || '').trim() && String(r.program || '').trim() && String(r.komponen || '').trim());
+const rowStatus = r => r.status === 'Siap Cetak' ? 'Siap Cetak' : 'Draft';
+const statusCls = st => st === 'Siap Cetak' ? 'SiapCetak' : st;
+const ICO_DOTS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+const ICO_CHK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+const ICO_PRT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>';
+const ICO_UNDO = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>';
+
+function showConfirm({ type = 'ok', title, desc, yesText = 'Ya', noText = 'Tidak', yesCls = 'okbtn' }) {
+  return new Promise(resolve => {
+    const pop = $('#cf_pop'), ic = $('#cf_ic');
+    ic.className = 'ic ' + type;
+    ic.innerHTML = type === 'er'
+      ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>';
+    $('#cf_title').textContent = title;
+    $('#cf_desc').textContent = desc;
+    $('#cf_act').innerHTML = `<button type="button" id="cf_no">${esc(noText)}</button><button type="button" class="${yesCls}" id="cf_yes">${esc(yesText)}</button>`;
+    const finish = ans => {
+      pop.classList.remove('on');
+      document.removeEventListener('keydown', onKey);
+      resolve(ans);
+    };
+    const onKey = e => { if (e.key === 'Escape') finish(false); };
+    document.addEventListener('keydown', onKey);
+    pop.onclick = e => { if (e.target === pop) finish(false); };
+    $('#cf_no').onclick = () => finish(false);
+    $('#cf_yes').onclick = () => finish(true);
+    pop.classList.add('on');
+    $('#cf_yes').focus();
+  });
+}
+
+async function updateStatusIds(ids, nextStatus) {
+  if (!ids.length) return;
+  const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify({ status: nextStatus }) });
+  if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
+  const idSet = new Set(ids);
+  rows.forEach(r => { if (idSet.has(r.id)) r.status = nextStatus; });
+  if ($('#fs').value && $('#fs').value !== nextStatus) ids.forEach(id => sel.delete(id));
+  draw();
+}
+
+async function deleteRowById(id) {
+  const res = await api('/rest/v1/jejak_perjadin?id=eq.' + encodeURIComponent(id), { method: 'DELETE' });
+  if (!res || !res.length) throw new Error('Laporan tidak terhapus. Pastikan policy DELETE pada tabel jejak_perjadin di schema.sql sudah dijalankan.');
+  rows = rows.filter(r => r.id !== id);
+  sel.delete(id);
+  fillFilters();
+  draw();
+}
+
 async function loadRows() {
-  try { rows = await api('/rest/v1/jejak_perjadin?select=*&order=created_at.desc'); sel = new Set([...sel].filter(id => rows.some(r => r.id === id))); fillFilters(); draw(); }
-  catch (e) { $('#rows').innerHTML = '<tr><td colspan="6" style="color:var(--err)">Gagal memuat: ' + esc(e.message) + '</td></tr>'; }
+  try {
+    rows = await api('/rest/v1/jejak_perjadin?select=*&order=created_at.desc');
+    sel = new Set([...sel].filter(id => rows.some(r => r.id === id)));
+    fillFilters(); draw();
+  }
+  catch (e) { $('#rows').innerHTML = '<tr><td colspan="8" style="color:var(--err)">Gagal memuat: ' + esc(e.message) + '</td></tr>'; }
 }
 const view = () => {
-  const q = $('#q').value.toLowerCase(), t = $('#ft').value, k = $('#fk').value;
+  const q = $('#q').value.toLowerCase(), s = $('#fs').value, t = $('#ft').value, k = $('#fk').value;
   let d1 = $('#fd1').value, d2 = $('#fd2').value;
   if (d1 && d2 && d1 > d2) [d1, d2] = [d2, d1];
-  $('#fr').style.display = (q || t || k || d1 || d2) ? '' : 'none';
+  $('#fr').style.display = (q || t || k || d1 || d2 || s !== 'Draft') ? '' : 'none';
   return rows.filter(r => {
     const d = r.jadwal_pelaksanaan || '';
-    return (!t || r.jenis_tugas === t) &&
+    return (!s || rowStatus(r) === s) &&
+      (!t || r.jenis_tugas === t) &&
       (!k || r.jenis_kegiatan === k) &&
       (!d1 || (d && d >= d1)) &&
       (!d2 || (d && d <= d2)) &&
@@ -255,20 +367,101 @@ const view = () => {
 const dirty = new Set();
 ['kegiatan', 'program', 'komponen'].forEach(k => {
   $('#f_' + k).addEventListener('input', e => {
+    e.target.classList.remove('bad');
     if (e.target.value.trim()) dirty.add(k); else dirty.delete(k);
   });
 });
+const rmenu = $('#rmenu');
+let rmenuBtn = null, rmenuRowId = null;
+function closeRmenu() {
+  rmenu.classList.remove('on');
+  if (rmenuBtn) { rmenuBtn.setAttribute('aria-expanded', 'false'); rmenuBtn = null; }
+  rmenuRowId = null;
+}
+function openRmenu(btn, id) {
+  if (rmenuRowId === id && rmenu.classList.contains('on')) return closeRmenu();
+  closeRmenu();
+  const r = rows.find(x => x.id === id);
+  if (!r) return;
+  const st = rowStatus(r), lengkap = hasKpk(r);
+  const items = [];
+  if (st !== 'Siap Cetak' && lengkap) items.push(`<button type="button" role="menuitem" data-act="status" data-val="Siap Cetak">${ICO_PRT}<span>Ubah ke Siap Cetak</span></button>`);
+  if (st !== 'Draft') items.push(`<button type="button" role="menuitem" data-act="status" data-val="Draft">${ICO_UNDO}<span>Ubah ke Draft</span></button>`);
+  rmenu.innerHTML = (items.length ? items.join('') + '<hr>' : '') +
+    `<button type="button" role="menuitem" class="dng" data-act="del">${ICO_TRASH}<span>Hapus laporan</span></button>`;
+  rmenu.classList.add('on');
+  const br = btn.getBoundingClientRect(), mw = rmenu.offsetWidth, mh = rmenu.offsetHeight;
+  let left = Math.max(8, Math.min(window.innerWidth - mw - 8, br.right - mw));
+  let top = br.bottom + 4;
+  if (top + mh > window.innerHeight - 8) top = Math.max(8, br.top - mh - 4);
+  rmenu.style.left = left + 'px';
+  rmenu.style.top = top + 'px';
+  btn.setAttribute('aria-expanded', 'true');
+  rmenuBtn = btn; rmenuRowId = id;
+}
+document.addEventListener('click', e => { if (rmenu.classList.contains('on') && !e.target.closest('#rmenu') && !e.target.closest('.dots')) closeRmenu(); });
+window.addEventListener('scroll', closeRmenu, true);
+window.addEventListener('resize', closeRmenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && rmenu.classList.contains('on')) closeRmenu(); });
+rmenu.onclick = async e => {
+  const b = e.target.closest('button'); if (!b || !rmenuRowId) return;
+  const id = rmenuRowId, act = b.dataset.act, val = b.dataset.val;
+  const r = rows.find(x => x.id === id);
+  closeRmenu();
+  if (!r) return;
+  try {
+    if (act === 'status') {
+      await updateStatusIds([id], val);
+      toast(`Status laporan diubah menjadi ${val}.`);
+    } else if (act === 'del') {
+      const ok = await showConfirm({
+        type: 'er',
+        title: 'Hapus Laporan Ini?',
+        desc: `Laporan milik ${r.nama_pelaksana || '-'} (${tgl(r.jadwal_pelaksanaan)} — ${r.jenis_tugas || ''} ${r.jenis_kegiatan || ''}) akan dihapus permanen dan tidak dapat dikembalikan.`,
+        yesText: 'Ya, Hapus',
+        noText: 'Batal',
+        yesCls: 'dngbtn'
+      });
+      if (!ok) return;
+      await deleteRowById(id);
+      toast('Laporan berhasil dihapus.');
+    }
+  } catch (err) { toast('Gagal: ' + err.message, 6000); }
+};
+
 function draw() {
+  closeRmenu();
   const v = view();
   $('#cnt').textContent = v.length + ' laporan';
-  $('#rows').innerHTML = v.map(r => `<tr><td class="c"><input type="checkbox" data-id="${r.id}" ${sel.has(r.id) ? 'checked' : ''} aria-label="Pilih"></td>
-   <td>${esc(tgl(r.jadwal_pelaksanaan))}</td><td>${esc(r.nama_pelaksana)}</td><td>${esc(r.jenis_tugas)} ${esc(r.jenis_kegiatan)}</td>
-   <td>${esc(r.kelurahan)}<div class="mut">Kec. ${esc(r.kecamatan)}</div></td>
-   <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td></tr>`).join('') || '<tr><td colspan="6" class="mut">Belum ada laporan.</td></tr>';
+  $('#rows').innerHTML = v.map(r => {
+    const st = rowStatus(r);
+    return `<tr data-row="${r.id}"${sel.has(r.id) ? ' class="sel"' : ''}><td class="c"><input type="checkbox" data-id="${r.id}" ${sel.has(r.id) ? 'checked' : ''} aria-label="Pilih"></td>
+     <td>${esc(tgl(r.jadwal_pelaksanaan))}</td><td>${esc(r.nama_pelaksana)}</td><td>${esc(r.jenis_tugas)} ${esc(r.jenis_kegiatan)}</td>
+     <td>${esc(r.kelurahan)}<div class="mut">Kec. ${esc(r.kecamatan)}</div></td>
+     <td>${r.kegiatan || r.program || r.komponen ? esc(r.kegiatan) + '<div class="mut">' + esc(r.program) + ' · ' + esc(r.komponen) + '</div>' : '<span class="mut">Belum diisi</span>'}</td>
+     <td><span class="b ${statusCls(st)}">${st}</span></td>
+     <td style="text-align:right"><button type="button" class="dots" data-menu="${r.id}" aria-label="Aksi laporan" aria-haspopup="menu" aria-expanded="false" title="Aksi">${ICO_DOTS}</button></td></tr>`;
+  }).join('') || '<tr><td colspan="8" class="mut">Belum ada laporan.</td></tr>';
   $('#all').checked = v.length && v.every(r => sel.has(r.id));
   $('#ns').textContent = '· ' + sel.size + ' dipilih';
-  ['sv', 'pvb', 'gd_up'].forEach(i => $('#' + i).disabled = uploading || !sel.size);
   const ch = rows.filter(r => sel.has(r.id)); // isi otomatis bila seragam & belum diketik admin
+  const allComplete = ch.length > 0 && ch.every(hasKpk);
+  $('#sv').disabled = uploading || !sel.size;
+  ['pvb', 'gd_up'].forEach(i => {
+    const el = $('#' + i);
+    const dis = uploading || !allComplete;
+    el.disabled = dis;
+    el.classList.toggle('gray', !allComplete);
+    el.title = (sel.size && !allComplete) ? 'Lengkapi dan simpan Kegiatan, Program, dan Komponen terlebih dahulu' : '';
+  });
+  const showBulk = sel.size > 1;
+  $('#bulkBar').style.display = showBulk ? 'flex' : 'none';
+  if (showBulk) {
+    $('#bulkCnt').textContent = sel.size + ' laporan dipilih';
+    $('#b_siap').disabled = uploading || !allComplete || ch.every(r => rowStatus(r) === 'Siap Cetak');
+    $('#b_draft').disabled = uploading || ch.every(r => rowStatus(r) === 'Draft');
+    $('#b_clear').disabled = uploading;
+  }
   ['kegiatan', 'program', 'komponen'].forEach(k => {
     const el = $('#f_' + k);
     if (dirty.has(k) || document.activeElement === el) return;
@@ -278,15 +471,39 @@ function draw() {
   });
 }
 $('#rows').onchange = e => { const id = e.target.dataset.id; if (!id) return; e.target.checked ? sel.add(id) : sel.delete(id); draw(); };
+$('#rows').onclick = e => {
+  const b = e.target.closest('button.dots');
+  if (b) { openRmenu(b, b.dataset.menu); return; }
+  if (e.target.closest('input[type=checkbox]') || (window.getSelection && window.getSelection().toString())) return;
+  const tr = e.target.closest('tr[data-row]');
+  if (!tr) return;
+  const id = tr.dataset.row;
+  sel.has(id) ? sel.delete(id) : sel.add(id);
+  draw();
+};
 $('#all').onchange = e => { view().forEach(r => e.target.checked ? sel.add(r.id) : sel.delete(r.id)); draw(); };
-$('#q').oninput = $('#ft').onchange = $('#fk').onchange = $('#fd1').onchange = $('#fd2').onchange = draw;
-$('#fr').onclick = () => { ['#q', '#ft', '#fk', '#fd1', '#fd2'].forEach(i => $(i).value = ''); draw(); };
+$('#q').oninput = $('#fs').onchange = $('#ft').onchange = $('#fk').onchange = $('#fd1').onchange = $('#fd2').onchange = draw;
+$('#fr').onclick = () => { ['#q', '#ft', '#fk', '#fd1', '#fd2'].forEach(i => $(i).value = ''); $('#fs').value = 'Draft'; draw(); };
+$('#b_clear').onclick = () => { sel.clear(); draw(); };
+[['b_siap', 'Siap Cetak'], ['b_draft', 'Draft']].forEach(([id, st]) => {
+  $('#' + id).onclick = async () => {
+    const ids = [...sel];
+    if (ids.length < 2) return;
+    try {
+      await updateStatusIds(ids, st);
+      toast(`Status ${ids.length} laporan diubah menjadi ${st}.`);
+    } catch (e) { toast('Gagal mengubah status: ' + e.message, 6000); }
+  };
+});
 
-async function save() {
+async function save(nextStatus = null) {
   const b = { kegiatan: $('#f_kegiatan').value.trim() || null, program: $('#f_program').value.trim() || null, komponen: $('#f_komponen').value.trim() || null };
+  if (nextStatus) b.status = nextStatus;
   const ids = [...sel]; const res = await api('/rest/v1/jejak_perjadin?id=in.(' + ids.join(',') + ')', { method: 'PATCH', body: JSON.stringify(b) });
   if (!res || !res.length) { logout(); throw new Error('Sesi berakhir, silakan masuk lagi'); }
-  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); }); dirty.clear(); draw();
+  rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); });
+  if (nextStatus && $('#fs').value && $('#fs').value !== nextStatus) ids.forEach(id => sel.delete(id));
+  dirty.clear(); draw();
 }
 async function saveBeforeAction() {
   const fields = ['kegiatan', 'program', 'komponen'];
@@ -300,7 +517,25 @@ async function saveBeforeAction() {
   rows.forEach(r => { if (sel.has(r.id)) Object.assign(r, b); });
   dirty.clear(); draw();
 }
-$('#sv').onclick = async () => { try { await save(); toast('Tersimpan untuk ' + sel.size + ' laporan'); } catch (e) { toast('Gagal menyimpan: ' + e.message); } };
+$('#sv').onclick = async () => {
+  const ids = [...sel];
+  if (!ids.length) return;
+  const reqs = [['f_kegiatan', 'Kegiatan'], ['f_program', 'Program yang membiayai'], ['f_komponen', 'Komponen']];
+  const kosong = [];
+  reqs.forEach(([id, lbl]) => {
+    const el = $('#' + id), ok = !!el.value.trim();
+    el.classList.toggle('bad', !ok);
+    if (!ok) kosong.push({ el, lbl });
+  });
+  if (kosong.length) {
+    kosong[0].el.focus();
+    return toast('Semua kolom wajib diisi: ' + kosong.map(x => x.lbl).join(', ') + ' masih kosong.', 4500);
+  }
+  try {
+    await save('Siap Cetak');
+    toast(`Tersimpan & status ${ids.length} laporan menjadi Siap Cetak.`);
+  } catch (e) { toast('Gagal menyimpan: ' + e.message); }
+};
 
 // ---------- Preview / Cetak (True A4 WYSIWYG) ----------
 const li = a => (Array.isArray(a) ? a : []).map(x => `<li>${esc(x)}</li>`).join('');
@@ -323,8 +558,8 @@ function buildReportModel(r) {
   const units = [
     tbFrom(`<tbody><tr><th>B. URAIAN PEKERJAAN (RINGKASAN HASIL)</th></tr><tr><td>1. Tujuan Utama Perjalanan Dinas:<div class="t">Pelaksanaan ${jt} ${jk} di ${lok}</div></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>2. Kegiatan dilaksanakan di ${lok}:<div class="t">Tanggal berangkat : ${t}<br>Tanggal pulang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${t}</div></td></tr></tbody>`),
-    tbFrom(`<tbody><tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jt} ${jk} sebanyak ${esc(r.jumlah_sampel)} responden di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr></tbody>`),
-    tbFrom(`<tbody><tr><td>4. Permasalahan yang ditemui:<ul>${li(r.permasalahan)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jt} ${jk} sebanyak ${esc(r.sampel_selesai)} responden di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>4. Permasalahan yang Ditemui:<ul>${li(r.permasalahan)}</ul></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>5. Rekomendasi yang Disampaikan:<ul>${li(r.rekomendasi)}</ul></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>6. Progress Kegiatan:<div class="t">${jt} ${jk} di ${esc(r.rt_rw)} Sub ${esc(fmtSub(r.kode_sub_sls))} telah selesai dilaksanakan sebesar ${esc(r.persentase)} persen.</div></td></tr></tbody>`)
   ];
@@ -342,7 +577,7 @@ function buildReportModel(r) {
   }
 
   units.push(
-    tbFrom(`<tbody><tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr><tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, ${esc(r.nama_pejabat)}</td></tr></tbody>`),
+    tbFrom(`<tbody><tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr><tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, <span style="white-space:nowrap">${esc(r.nama_pejabat)}</span></td></tr></tbody>`),
     tbFrom(`<tbody><tr><th>D. LEGALITAS</th></tr><tr><td style="padding:0"><table class="ttd"><tr><td>Mengetahui,<br>Kepala BPS Kota Parepare</td><td>PELAKSANA TUGAS</td></tr><tr><td><u>Dian Ernawaty, S.ST., M.A.P.</u><br>NIP. 19850324 200801 2 002</td><td class="pel"><u>${esc(r.nama_pelaksana)}</u></td></tr></table></td></tr></tbody>`)
   );
 
@@ -522,7 +757,7 @@ function buildWordDoc(list, fotoMap, fotoErrs = new Map()) {
     const jk = str(r.jenis_kegiatan), jt = str(r.jenis_tugas), kel = str(r.kelurahan), kec = str(r.kecamatan), t = tgl(r.jadwal_pelaksanaan);
     const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
     const hasilItems = [
-      `Telah dilaksanakan ${jt} ${jk} sebanyak ${str(r.jumlah_sampel)} responden di ${lok}.`,
+      `Telah dilaksanakan ${jt} ${jk} sebanyak ${str(r.sampel_selesai)} responden di ${lok}.`,
       ...(Array.isArray(r.hasil_kegiatan) ? r.hasil_kegiatan : [])
     ];
 
@@ -605,12 +840,12 @@ function buildWordDoc(list, fotoMap, fotoErrs = new Map()) {
         new TableRow({ cantSplit: true, children: [cell([p('1. Tujuan Utama Perjalanan Dinas:'), pInd(`Pelaksanaan ${jt} ${jk} di ${lok}`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p(`2. Kegiatan dilaksanakan di ${lok}:`), pInd(`Tanggal berangkat : ${t}`), pInd(`Tanggal pulang     : ${t}`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('3. Hasil Kegiatan:'), ...pBul(hasilItems)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
-        new TableRow({ cantSplit: true, children: [cell([p('4. Permasalahan yang ditemui:'), ...pBul(r.permasalahan)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p('4. Permasalahan yang Ditemui:'), ...pBul(r.permasalahan)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('5. Rekomendasi yang Disampaikan:'), ...pBul(r.rekomendasi)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('6. Progress Kegiatan:'), pInd(`${jt} ${jk} di ${str(r.rt_rw)} Sub ${fmtSub(r.kode_sub_sls)} telah selesai dilaksanakan sebesar ${str(r.persentase)} persen.`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell(fotoChildren, { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
-        new TableRow({ cantSplit: true, children: [cell([p(`${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat)}`, { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p(`${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat).trim().replace(/\s+/g, '\u00A0').replace(/-/g, '\u2011')}`, { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('D. LEGALITAS', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [
           cell([p('Mengetahui,', { alignment: AlignmentType.CENTER }), p('Kepala BPS Kota Parepare', { alignment: AlignmentType.CENTER })], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER }),
@@ -829,7 +1064,7 @@ async function startGdUpload() {
         let j;
         try { j = JSON.parse(txt); } catch (_) { throw new Error('Apps Script tidak mengembalikan JSON (pastikan Apps Script sudah di-deploy ulang)'); }
         if (!j.ok) throw new Error(j.error || 'Gagal mengunggah ke Google Drive');
-        results.push({ ok: true, name: j.file_name || fileName, link: j.view_link });
+        results.push({ ok: true, id: r.id, name: j.file_name || fileName, link: j.view_link });
       } catch (err) {
         results.push({ ok: false, name: fileName, error: err.message || String(err) });
       }
@@ -860,54 +1095,91 @@ async function startGdUpload() {
   }
 }
 
-// ---------- Jenis kegiatan ----------
+// ---------- Kelola Form (Jenis kegiatan & Jenis tugas) ----------
 const ICO_EDIT = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const ICO_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
 const SW_INNER = '<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><svg class="xx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg><i></i>';
-let kegItems = [];
+let kegItems = [], tugItems = [];
+
+function renderMasterRows(items, label) {
+  return items.map((it, i) => `<tr>
+    <td><span class="${it.aktif ? '' : 'keg-off'}">${esc(it.nama)}</span>${it.aktif ? '' : '<span class="tag-off">Nonaktif</span>'}</td>
+    <td><div class="acts">
+      <button type="button" role="switch" aria-checked="${it.aktif}" class="sw${it.aktif ? ' on' : ''}" data-t="${i}" aria-label="${it.aktif ? 'Nonaktifkan ' + label : 'Aktifkan ' + label}" title="${it.aktif ? 'Aktif — klik untuk menonaktifkan dari form petugas' : 'Nonaktif — klik untuk mengaktifkan kembali'}">${SW_INNER}</button>
+      <button type="button" class="ico" data-e="${i}" aria-label="Ubah ${label}" title="Ubah">${ICO_EDIT}</button>
+      <button type="button" class="ico dng" data-d="${i}" aria-label="Hapus ${label}" title="Hapus">${ICO_TRASH}</button>
+    </div></td></tr>`).join('') || `<tr><td colspan="2" class="mut">Belum ada ${label}.</td></tr>`;
+}
 
 async function loadKeg() {
   try {
     let data;
     try { data = await api('/rest/v1/jejak_master_kegiatan?select=kegiatan,aktif&order=kegiatan.asc'); }
     catch (_) { data = (await api('/rest/v1/jejak_master_kegiatan?select=kegiatan&order=kegiatan.asc')).map(x => ({ kegiatan: x.kegiatan, aktif: true })); }
-    kegItems = data.map(x => ({ kegiatan: x.kegiatan, aktif: x.aktif !== false }));
-    keg = kegItems.map(x => x.kegiatan);
+    kegItems = data.map(x => ({ nama: x.kegiatan, aktif: x.aktif !== false }));
+    keg = kegItems.map(x => x.nama);
   } catch (e) { return toast('Gagal memuat kegiatan: ' + e.message); }
   fillFilters();
-  $('#kg').innerHTML = kegItems.map((it, i) => `<tr>
-    <td><span class="${it.aktif ? '' : 'keg-off'}">${esc(it.kegiatan)}</span>${it.aktif ? '' : '<span class="tag-off">Nonaktif</span>'}</td>
-    <td><div class="acts">
-      <button type="button" role="switch" aria-checked="${it.aktif}" class="sw${it.aktif ? ' on' : ''}" data-t="${i}" aria-label="${it.aktif ? 'Nonaktifkan kegiatan' : 'Aktifkan kegiatan'}" title="${it.aktif ? 'Aktif — klik untuk menonaktifkan dari form petugas' : 'Nonaktif — klik untuk mengaktifkan kembali'}">${SW_INNER}</button>
-      <button type="button" class="ico" data-e="${i}" aria-label="Ubah kegiatan" title="Ubah">${ICO_EDIT}</button>
-      <button type="button" class="ico dng" data-d="${i}" aria-label="Hapus kegiatan" title="Hapus">${ICO_TRASH}</button>
-    </div></td></tr>`).join('') || '<tr><td colspan="2" class="mut">Belum ada kegiatan.</td></tr>';
+  $('#kg').innerHTML = renderMasterRows(kegItems, 'kegiatan');
 }
 const kq = k => '/rest/v1/jejak_master_kegiatan?kegiatan=eq.' + encodeURIComponent(k);
 $('#ak').onclick = async () => { const v = $('#nk').value.trim(); if (!v) return toast('Isi nama kegiatan');
   if (keg.some(k => k.toLowerCase() === v.toLowerCase())) return toast('Kegiatan sudah ada');
   try { await api('/rest/v1/jejak_master_kegiatan', { method: 'POST', body: JSON.stringify({ kegiatan: v }) }); $('#nk').value = ''; loadKeg(); } catch (e) { toast('Gagal: ' + e.message); } };
+$('#nk').onkeydown = e => { if (e.key === 'Enter') $('#ak').click(); };
 $('#kg').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return;
   const tg = b.dataset.t, ed = b.dataset.e, dl = b.dataset.d;
   try {
     if (tg != null) {
       const it = kegItems[tg], next = !it.aktif;
-      await api(kq(it.kegiatan), { method: 'PATCH', body: JSON.stringify({ aktif: next }) });
-      toast(next ? `"${it.kegiatan}" diaktifkan kembali.` : `"${it.kegiatan}" dinonaktifkan dari form petugas.`);
+      await api(kq(it.nama), { method: 'PATCH', body: JSON.stringify({ aktif: next }) });
+      toast(next ? `"${it.nama}" diaktifkan kembali.` : `"${it.nama}" dinonaktifkan dari form petugas.`);
       loadKeg();
     }
-    if (ed != null) { const cur = kegItems[ed].kegiatan, n = (prompt('Ubah nama kegiatan:', cur) || '').trim(); if (n && n !== cur) { await api(kq(cur), { method: 'PATCH', body: JSON.stringify({ kegiatan: n }) }); loadKeg(); } }
-    if (dl != null && confirm('Hapus kegiatan "' + kegItems[dl].kegiatan + '"?')) { await api(kq(kegItems[dl].kegiatan), { method: 'DELETE' }); loadKeg(); }
+    if (ed != null) { const cur = kegItems[ed].nama, n = (prompt('Ubah nama kegiatan:', cur) || '').trim(); if (n && n !== cur) { await api(kq(cur), { method: 'PATCH', body: JSON.stringify({ kegiatan: n }) }); loadKeg(); } }
+    if (dl != null && confirm('Hapus kegiatan "' + kegItems[dl].nama + '"?')) { await api(kq(kegItems[dl].nama), { method: 'DELETE' }); loadKeg(); }
   } catch (er) {
     const m = er.message || '';
     toast(/aktif/i.test(m) ? 'Kolom "aktif" belum ada di tabel jejak_master_kegiatan. Jalankan perintah ALTER TABLE di schema.sql dulu.' : 'Gagal: ' + m, 6000);
   }
 };
 
+async function loadTug() {
+  try {
+    const data = await api('/rest/v1/jejak_master_tugas?select=tugas,aktif&order=tugas.asc');
+    tugItems = data.map(x => ({ nama: x.tugas, aktif: x.aktif !== false }));
+    tug = tugItems.map(x => x.nama);
+  } catch (e) {
+    $('#tg').innerHTML = '<tr><td colspan="2" class="mut">Tabel jejak_master_tugas belum dibuat. Jalankan SQL di schema.sql terlebih dahulu.</td></tr>';
+    return;
+  }
+  fillFilters();
+  $('#tg').innerHTML = renderMasterRows(tugItems, 'jenis tugas');
+}
+const tq = t => '/rest/v1/jejak_master_tugas?tugas=eq.' + encodeURIComponent(t);
+$('#at').onclick = async () => { const v = $('#nt').value.trim(); if (!v) return toast('Isi nama jenis tugas');
+  if (tug.some(t => t.toLowerCase() === v.toLowerCase())) return toast('Jenis tugas sudah ada');
+  try { await api('/rest/v1/jejak_master_tugas', { method: 'POST', body: JSON.stringify({ tugas: v }) }); $('#nt').value = ''; loadTug(); } catch (e) { toast('Gagal: ' + e.message, 6000); } };
+$('#nt').onkeydown = e => { if (e.key === 'Enter') $('#at').click(); };
+$('#tg').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const tg = b.dataset.t, ed = b.dataset.e, dl = b.dataset.d;
+  try {
+    if (tg != null) {
+      const it = tugItems[tg], next = !it.aktif;
+      await api(tq(it.nama), { method: 'PATCH', body: JSON.stringify({ aktif: next }) });
+      toast(next ? `"${it.nama}" diaktifkan kembali.` : `"${it.nama}" dinonaktifkan dari form petugas.`);
+      loadTug();
+    }
+    if (ed != null) { const cur = tugItems[ed].nama, n = (prompt('Ubah nama jenis tugas:', cur) || '').trim(); if (n && n !== cur) { await api(tq(cur), { method: 'PATCH', body: JSON.stringify({ tugas: n }) }); loadTug(); } }
+    if (dl != null && confirm('Hapus jenis tugas "' + tugItems[dl].nama + '"?')) { await api(tq(tugItems[dl].nama), { method: 'DELETE' }); loadTug(); }
+  } catch (er) { toast('Gagal: ' + er.message, 6000); }
+};
+
 async function start() {
   try { if (!(await api('/rest/v1/rpc/jejak_is_admin', { method: 'POST', body: '{}' }))) throw 0; } catch (e) { return logout(); }
-  $('#login').style.display = 'none'; $('#app').style.display = 'block'; loadRows(); loadKeg();
+  $('#login').style.display = 'none'; $('#app').style.display = 'block'; loadRows(); loadKeg(); loadTug();
 }
 tok ? start() : logout();
 </script>

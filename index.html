@@ -87,19 +87,19 @@ input.bad,select.bad,textarea.bad{border-color:var(--err);box-shadow:0 0 0 4px r
 <fieldset class="sec"><legend>Pelaksanaan</legend><div class="g">
 <div class="f"><label for="nama_pelaksana">Nama pelaksana</label><input id="nama_pelaksana" required></div>
 <div><label for="jadwal_pelaksanaan">Tanggal pelaksanaan</label><input type="date" id="jadwal_pelaksanaan" required></div>
-<div><label for="jenis_tugas">Jenis tugas</label><select id="jenis_tugas" required><option value="">Pilih…</option><option>Pemutakhiran</option><option>Pendataan</option><option>Pengawasan</option></select></div>
+<div><label for="jenis_tugas">Jenis tugas</label><select id="jenis_tugas" required><option value="">Memuat daftar tugas…</option></select></div>
 <div class="f"><label for="jenis_kegiatan">Jenis kegiatan</label><select id="jenis_kegiatan" required><option value="">Memuat daftar kegiatan…</option></select></div>
-<div><label for="jumlah_sampel">Jumlah sampel</label><input type="number" id="jumlah_sampel" min="0" inputmode="numeric"></div>
-<div><label for="persentase">Persentase sampel terselesaikan</label><div class="unit"><input type="number" id="persentase" min="0" max="100" step="any" inputmode="decimal" placeholder="0–100"><span>%</span></div></div>
+<div><label for="jumlah_sampel">Jumlah target sampel</label><input type="number" id="jumlah_sampel" min="0" step="1" inputmode="numeric"></div>
+<div><label for="sampel_selesai">Jumlah sampel terselesaikan</label><input type="number" id="sampel_selesai" min="0" step="1" inputmode="numeric"><small class="warn" id="selesaiWarn" role="alert"></small><p class="hint" id="selesaiHint">Isikan jumlah sampel terselesaikan per tanggal pelaksanaan di laporan ini</p></div>
 </div></fieldset>
 
 <fieldset class="sec"><legend>Lokasi dan pejabat yang ditemui</legend><div class="g">
 <div><label for="kecamatan">Kecamatan</label><select id="kecamatan" required><option value="">Pilih kecamatan…</option></select></div>
 <div><label for="kelurahan">Kelurahan</label><select id="kelurahan" required disabled><option value="">Pilih kecamatan dulu…</option></select></div>
 <div><label for="rt">RT / RW</label><div class="rtrw" id="rtrwBox"><span>RT</span><input id="rt" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="001" aria-label="Nomor RT"><span>RW</span><input id="rw" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="002" aria-label="Nomor RW"></div><small class="warn" id="rtrwWarn" role="alert"></small><p class="hint" id="rtrwHint">Format: RT xxx RW xxx</p></div>
-<div><label for="kode_sub_sls">Kode Sub-SLS</label><input id="kode_sub_sls" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="2 digit angka"><p class="hint" id="slsHint">0/2 digit</p></div>
-<div class="f"><label for="jabatan_kelurahan">Jabatan pejabat</label><select id="jabatan_kelurahan" required><option value="">Pilih jabatan…</option><option>Lurah</option><option>Sekretaris Lurah</option><option>Kasi Pelayanan Umum dan Pemberdayaan Masyarakat</option><option>Kepala Seksi Kesejahteraan Rakyat</option><option>Kepala Seksi Pemerintahan</option><option>Staf Kelurahan</option><option value="__lainnya__">Lainnya (ketik sendiri)…</option></select><input id="jabatan_lainnya" placeholder="Ketik jabatan pejabat…" style="display:none;margin-top:10px" aria-label="Jabatan pejabat lainnya"></div>
-<div><label for="nama_pejabat">Nama pejabat</label><input id="nama_pejabat"></div>
+<div><label for="kode_sub_sls">Kode Sub-SLS</label><input id="kode_sub_sls" inputmode="numeric" maxlength="2" autocomplete="off" placeholder="2 digit"><small class="warn" id="slsWarn" role="alert"></small><p class="hint" id="slsHint">0/2 digit</p></div>
+<div class="f"><label for="jabatan_kelurahan">Jabatan pejabat</label><select id="jabatan_kelurahan" required><option value="">Pilih jabatan…</option><option>Lurah</option><option>Sekretaris Lurah</option><option>Kepala Seksi Pemerintahan, Ketentraman dan Ketertiban Umum</option><option>Kepala Seksi Kesejahteraan Rakyat</option><option>Kepala Seksi Pelayanan Umum dan Pemberdayaan Masyarakat</option><option value="__lainnya__">Lainnya (ketik sendiri)</option></select><input id="jabatan_lainnya" placeholder="Ketik jabatan pejabat…" style="display:none;margin-top:10px" aria-label="Jabatan pejabat lainnya"></div>
+<div><label for="nama_pejabat">Nama pejabat</label><input id="nama_pejabat" placeholder="Nama pejabat (bukan jabatan)"><small class="warn" id="pejabatWarn" role="alert"></small></div>
 <div><label for="nip_pejabat">NIP pejabat</label><input id="nip_pejabat" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="18 digit angka"><p class="hint" id="nipHint">0/18 digit</p></div>
 </div></fieldset>
 
@@ -153,36 +153,95 @@ selKec.onchange = () => {
   selKel.append(opt('', 'Pilih kelurahan…')); d.forEach(x => selKel.append(opt(x))); selKel.disabled = false;
 };
 
-// ---- Rapikan nama (kapital di awal kata, gelar menyesuaikan) ----
-const FRONT = { dr:'Dr.', drs:'Drs.', dra:'Dra.', ir:'Ir.', h:'H.', hj:'Hj.', prof:'Prof.' };
-const GELAR = ['SST','S.ST','S.Tr.Stat','S.Si','M.Si','S.E','M.E','M.M','S.Kom','M.Kom','S.Stat','M.Stat','S.Pd','M.Pd','S.AP','M.AP','S.Sos','M.Sos','S.H','M.H','M.A','S.T','M.T','S.P','M.P','S.Psi','M.Psi','S.Hum','M.Hum','S.IP','S.KM','M.Kes','S.Ak','M.Ak','Ak','CA','S.Mat','M.Mat','M.PP','M.Sc','Ph.D','M.Ec.Dev','M.Eng','M.Ed','S.Ag','M.Ag','S.Fil','S.Th','S.Ds','S.Pi','S.Hut'];
+// ---- Rapikan nama sesuai EYD (hapus sapaan, kapitalisasi nama, koma & format gelar) ----
+const FRONT = { dr:'Dr.', drs:'Drs.', dra:'Dra.', ir:'Ir.', h:'H.', hj:'Hj.', prof:'Prof.', kh:'K.H.' };
+const GELAR = [
+  'S.STP','S.ST','SST','S.Tr.Stat','S.Tr.IP','S.Tr.Ak','S.Tr.Kom','S.Tr.Kes','S.Tr.Keb','S.Tr.Kep','S.Tr.T',
+  'S.Sos','S.E','S.H','S.T','S.P','S.M','S.Si','S.Kom','S.Stat','S.Pd','S.Pd.I','S.AP','S.IP','S.I.P','S.I.Kom',
+  'S.Psi','S.Hum','S.KM','S.K.M','S.Kep','S.Keb','S.Farm','S.Gz','S.Ked','S.KG','S.Ak','S.Mat','S.Ag','S.Fil',
+  'S.Th','S.Ds','S.Pi','S.Pt','S.Hut','S.Sn','S.Par','S.Or','S.Ars','S.PWK','S.Kel','S.Geo','S.AB','S.Adm','S.Bns','S.T.P',
+  'M.Si','M.E','M.M','M.A','M.A.P','M.AP','M.Sos','M.H','M.T','M.P','M.Kom','M.Stat','M.Pd','M.Pd.I','M.Psi',
+  'M.Hum','M.Kes','M.Ak','M.Mat','M.PP','M.Sc','M.Ec.Dev','M.Eng','M.Ed','M.Ag','M.Fil','M.Th','M.Sn','M.I.Kom',
+  'M.Kn','M.B.A','MBA','M.Tr.IP','M.Tr.Stat','M.Adm','M.Adm.KP','M.Adm.Pemb','M.Kep','M.Farm','Ph.D',
+  'A.Md','A.Md.Stat','A.Md.Kom','A.Md.Ak','A.Md.Kep','A.Md.Keb','A.Md.T','A.Md.Kes','A.Ma','A.P',
+  'Ak','CA','CPA','Apt','Ns','Bdn','Gr'
+];
+const AMBIG_GELAR = new Set(['ma','ak','ca','ns','gr','ap']);
 const GMAP = {};
 GELAR.forEach(g => { const k = g.toLowerCase(); if (!GMAP[k]) GMAP[k] = g; const k2 = k.replace(/\./g, ''); if (!GMAP[k2]) GMAP[k2] = g; });
 const cap = w => w.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1).toLowerCase()).join('-');
+const SAPAAN_RE = /^(?:(?:(?:bapak|pak|ibu|bu|nyonya|nona|tuan|saudara|saudari|mas|mbak|mba|kak|bang)\s+)|(?:(?:bpk|ny|nn|tn|sdr|sdri)\.\s*|(?:bpk|ny|nn|tn|sdr|sdri)\s+))+/i;
+function matchGelar(tok, strict = false) {
+  const clean = tok.replace(/[.,]+$/g, '');
+  const dotted = clean.includes('.');
+  const k1 = clean.toLowerCase(), k2 = k1.replace(/\./g, '');
+  const hit = GMAP[k1] || GMAP[k2];
+  if (!hit) return null;
+  if (strict && !dotted && AMBIG_GELAR.has(k2) && clean !== clean.toUpperCase()) return null;
+  return hit;
+}
 function rapikanNama(raw) {
-  const s = raw.replace(/\s+/g, ' ').replace(/\s*,\s*/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
+  let s = raw.replace(/\s+/g, ' ').trim();
   if (!s) return '';
-  const toks = s.split(' ');
-  // gelar tanpa koma di ujung nama (mis. "AHMAD FAUZI SST"): hanya jika diketik kapital semua
-  let tail = toks.length;
-  for (let i = toks.length - 1; i >= 1; i--) {
-    const c = toks[i].replace(/[.,]+$/g, '');
-    if (c.length >= 2 && c === c.toUpperCase() && GMAP[c.toLowerCase().replace(/\./g, '')] && !/^[A-Z]{2}$/.test(c) || (i >= 2 && /^SST$/i.test(c))) tail = i; else break;
+  const stripped = s.replace(SAPAAN_RE, '').trim();
+  if (stripped) s = stripped;
+  const fixedToks = [];
+  s.split(' ').forEach(tok => {
+    if (tok.includes(',')) {
+      const asDot = tok.replace(/,+/g, '.').replace(/\.+$/, '');
+      if (matchGelar(asDot, false)) { fixedToks.push(asDot); return; }
+      const idx = tok.indexOf(','), left = tok.slice(0, idx), right = tok.slice(idx + 1);
+      if (left && right) {
+        const rDot = right.replace(/,+/g, '.').replace(/\.+$/, '');
+        if (matchGelar(rDot, false)) { fixedToks.push(left + ',', rDot); return; }
+      }
+    }
+    fixedToks.push(tok);
+  });
+  s = fixedToks.join(' ').replace(/\s*,\s*/g, ', ').replace(/^[\s,]+|[\s,]+$/g, '');
+  if (!s) return '';
+  const toks = s.split(' '), merged = [];
+  const hasCommaBefore = idx => toks.slice(0, idx).some(x => x.endsWith(','));
+  for (let i = toks.length - 1; i >= 0; i--) {
+    let found = false;
+    for (let len = 3; len >= 2; len--) {
+      const start = i - len + 1;
+      if (start < 1) continue;
+      const slice = toks.slice(start, i + 1);
+      if (slice.slice(0, -1).some(x => x.endsWith(','))) continue;
+      const atTail = !merged.length || !!matchGelar(merged[0], false);
+      if (!atTail && !hasCommaBefore(start)) continue;
+      const lastComma = slice[slice.length - 1].endsWith(',');
+      const joined = slice.map(x => x.replace(/[.,]+$/g, '')).join('.');
+      if (matchGelar(joined, false)) { merged.unshift(joined + (lastComma ? ',' : '')); i = start; found = true; break; }
+    }
+    if (!found) merged.unshift(toks[i]);
   }
-  let after = false;
-  return toks.map((tok, i) => {
-    const comma = tok.endsWith(','), t = comma ? tok.slice(0, -1) : tok;
-    const dot = t.endsWith('.'), core = t.replace(/\.+$/, ''), key = core.toLowerCase();
-    const gel = after || i >= tail, dotted = core.includes('.');
-    let out;
-    if (!gel && FRONT[key]) out = FRONT[key];
-    else if (GMAP[key] && (gel || dotted)) out = GMAP[key] + (dot ? '.' : '');
-    else if (GMAP[key.replace(/\./g, '')] && (gel || dotted)) out = GMAP[key.replace(/\./g, '')] + (dot ? '.' : '');
-    else if (gel || dotted) out = core.split('.').map(cap).join('.') + (dot ? '.' : '');
-    else out = cap(core) + (dot ? '.' : '');
-    if (comma) { out += ','; after = true; }
-    return out;
+  const commaIdx = merged.findIndex(t => t.endsWith(','));
+  let splitAt;
+  if (commaIdx !== -1) {
+    splitAt = commaIdx + 1;
+    while (splitAt > 1 && matchGelar(merged[splitAt - 1], true)) splitAt--;
+  } else {
+    splitAt = merged.length;
+    while (splitAt > 1 && matchGelar(merged[splitAt - 1], true)) splitAt--;
+  }
+  const namePart = merged.slice(0, splitAt).map(t => t.replace(/,+$/g, '')).filter(Boolean);
+  const degPart = merged.slice(splitAt).map(t => t.replace(/,+$/g, '')).filter(Boolean);
+  const fmtName = namePart.map((tok, i) => {
+    const dot = tok.endsWith('.'), core = tok.replace(/\.+$/, ''), key = core.toLowerCase();
+    if (i < namePart.length - 1 && FRONT[key]) return FRONT[key];
+    if (core.includes('.')) return core.split('.').map(cap).join('.') + (dot ? '.' : '');
+    return cap(core) + (dot ? '.' : '');
   }).join(' ');
+  if (!degPart.length) return fmtName;
+  const fmtDeg = degPart.map(tok => {
+    const dot = tok.endsWith('.'), core = tok.replace(/\.+$/, '');
+    const hit = matchGelar(core, false);
+    if (hit) return hit + (dot && !hit.endsWith('.') ? '.' : '');
+    return core.split('.').map(cap).join('.') + (dot ? '.' : '');
+  }).join(', ');
+  return fmtName + ', ' + fmtDeg;
 }
 // END_NAMA
 // ---- Rapikan kalimat (kapital awal kalimat & setelah titik/tanda baca, jaga singkatan/akronim) ----
@@ -206,6 +265,7 @@ function rapikanKalimat(raw) {
     if (punc === '.' && SINGKAT.test(word)) return m;
     return word + punc + gap + ch.toUpperCase();
   });
+  if (/\p{L}/u.test(s) && !/[.!?]$/.test(s)) s = s.replace(/[,;:]+$/, '') + '.';
   return s;
 }
 const $ = s => document.querySelector(s);
@@ -231,7 +291,7 @@ function checkItemWarn(k, ta, strict = false) {
   if (k === 'hasil_kegiatan') return false;
   const w = ta.nextElementSibling, cnt = w && w.nextElementSibling;
   const raw = ta.value.trim(), chars = raw.length, words = countWords(raw);
-  const kosong = raw && isIsianKosong(raw);
+  const kosong = raw && isIsianKosong(raw, k);
   const kurang = raw && (chars < MIN_CHAR || words < MIN_WORD);
   if (cnt && cnt.classList.contains('cnt')) {
     cnt.textContent = chars + '/' + MIN_CHAR + ' karakter · ' + words + '/' + MIN_WORD + ' kata';
@@ -239,7 +299,9 @@ function checkItemWarn(k, ta, strict = false) {
   }
   let err = '';
   if (kosong && (strict || chars >= 3 || /^[^\p{L}\p{N}\s]+$/u.test(raw))) {
-    err = LBL[k] + ' tidak boleh diisi "-", "Tidak ada", "Tidak ada masalah", atau sejenisnya.';
+    err = k === 'permasalahan'
+      ? 'Permasalahan tidak boleh diisi "-", "Tidak ada", "Belum ada masalah", atau kalimat sejenisnya. Tuliskan permasalahan nyata di lapangan.'
+      : 'Rekomendasi tidak boleh diisi "-", "Tidak ada", "Belum ada rekomendasi", atau kalimat sejenisnya. Tuliskan rekomendasi tindak lanjut.';
   } else if (kurang && (strict || (w && w.classList.contains('on')))) {
     err = LBL[k] + ' minimal ' + MIN_CHAR + ' karakter dan ' + MIN_WORD + ' kata (baru ' + chars + ' karakter, ' + words + ' kata).';
   }
@@ -294,12 +356,61 @@ let kegFailed = false;
 $('#jenis_kegiatan').addEventListener('focus', () => { if (kegFailed) loadKegiatan(); });
 loadKegiatan();
 
-['nama_pelaksana', 'nama_pejabat'].forEach(id => $('#' + id).addEventListener('blur', e => { e.target.value = rapikanNama(e.target.value); }));
+const DEFAULT_TUGAS = ['Pemutakhiran', 'Pendataan', 'Pengawasan'];
+async function loadTugas() {
+  const sel = $('#jenis_tugas');
+  const setList = arr => { sel.innerHTML = ''; sel.append(opt('', 'Pilih…')); arr.forEach(x => sel.append(opt(x))); };
+  try {
+    if (/XXXX|ISI_ANON_KEY/.test(SUPABASE_URL + SUPABASE_ANON_KEY)) return setList(DEFAULT_TUGAS);
+    const hdr = { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY };
+    const r = await fetch(SUPABASE_URL + '/rest/v1/jejak_master_tugas?select=tugas&aktif=eq.true&order=tugas.asc', { headers: hdr });
+    if (!r.ok) return setList(DEFAULT_TUGAS);
+    const list = [...new Set((await r.json()).map(x => (x.tugas || '').trim()).filter(Boolean))];
+    setList(list);
+  } catch (e) {
+    console.warn('loadTugas fallback:', e);
+    setList(DEFAULT_TUGAS);
+  }
+}
+loadTugas();
+
+const JABATAN_NAMA_RE = /\b(?:lurah|seklur|sekretaris|camat|sekcam|kades|kasi|kasie|kasubag|kasubbag|kabid|kabag|kadis|kepala|ketua|staf|staff|pegawai|pejabat|petugas|bendahara|pelaksana|koordinator|operator|admin|honorer|kaling|kadus|kelurahan|kecamatan|kantor|pemerintahan|kesejahteraan|ketentraman|ketertiban|pemberdayaan|pelayanan\s+umum|penanggung\s+jawab|wakil\s+(?:lurah|camat|ketua|kepala)|plt|plh|pjs|rt|rw)\b/i;
+function isNamaJabatan(raw) {
+  const s = raw.trim().toLowerCase();
+  if (!s) return false;
+  const norm = s.replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
+  if (!norm || norm.length < 2) return true;
+  if (/^(?:tidak\s+ada|tdk\s+ada|belum\s+ada|nihil|kosong|none|null|n\s*a|anonim|pak|bapak|bpk|ibu|bu|sdr|sdri)$/.test(norm)) return true;
+  return JABATAN_NAMA_RE.test(norm);
+}
+const pejabatEl = $('#nama_pejabat'), pejabatWarn = $('#pejabatWarn');
+function pejabatCheck(strict = false) {
+  const raw = pejabatEl.value.trim();
+  const bad = raw && isNamaJabatan(raw) && (strict || raw.length >= 2);
+  pejabatEl.classList.toggle('bad', !!bad);
+  pejabatWarn.textContent = bad ? 'Isikan nama asli pejabat, bukan jabatannya (seperti "Lurah", "Pak Lurah", "Kasi", atau "Kepala Seksi").' : '';
+  pejabatWarn.classList.toggle('on', !!bad);
+  return !!bad;
+}
+$('#nama_pelaksana').addEventListener('blur', e => { e.target.value = rapikanNama(e.target.value); });
+pejabatEl.addEventListener('input', () => pejabatCheck(false));
+pejabatEl.addEventListener('blur', () => {
+  if (!pejabatCheck(true) && pejabatEl.value.trim()) pejabatEl.value = rapikanNama(pejabatEl.value);
+  pejabatCheck(true);
+});
 const nipUpdate = () => { const n = $('#nip_pejabat'); n.value = n.value.replace(/\D/g, '').slice(0, 18); $('#nipHint').textContent = n.value.length + '/18 digit'; };
 $('#nip_pejabat').addEventListener('input', nipUpdate);
 
-const slsUpdate = () => { const s = $('#kode_sub_sls'); s.value = s.value.replace(/\D/g, '').slice(0, 2); $('#slsHint').textContent = s.value.length + '/2 digit'; };
-$('#kode_sub_sls').addEventListener('input', slsUpdate);
+const slsEl = $('#kode_sub_sls'), slsWarn = $('#slsWarn');
+const slsUpdate = () => {
+  slsEl.value = slsEl.value.replace(/\D/g, '').slice(0, 2);
+  const bad = slsEl.value.length === 2 && Number(slsEl.value) >= 20;
+  slsEl.classList.toggle('bad', bad);
+  slsWarn.textContent = bad ? 'Isian Kode Sub-SLS tidak valid!' : '';
+  slsWarn.classList.toggle('on', bad);
+  $('#slsHint').textContent = slsEl.value.length + '/2 digit';
+};
+slsEl.addEventListener('input', slsUpdate);
 
 const rtEl = $('#rt'), rwEl = $('#rw'), rtrwWarn = $('#rtrwWarn');
 const MAX_RT = 5, MAX_RW = 15;
@@ -321,7 +432,7 @@ const rtrwUpdate = (pad = false) => {
   rwEl.classList.toggle('bad', rwBad);
   rtrwWarn.textContent = bad ? 'RT/RW tidak valid. Mohon perbaiki isian' : '';
   rtrwWarn.classList.toggle('on', bad);
-  $('#rtrwHint').textContent = (rt && rw) ? 'Format: RT ' + rt.padStart(3, '0') + ' RW ' + rw.padStart(3, '0') : 'Format: RT xxx RW xxx (RT 001–005, RW 001–015)';
+  $('#rtrwHint').textContent = (rt && rw) ? 'Format: RT ' + rt.padStart(3, '0') + ' RW ' + rw.padStart(3, '0') : 'Format: RT xxx RW xxx';
 };
 const getRtRw = () => 'RT ' + rtEl.value.trim().padStart(3, '0') + ' RW ' + rwEl.value.trim().padStart(3, '0');
 [rtEl, rwEl].forEach(el => {
@@ -352,12 +463,36 @@ function updateJabatan() {
 selJab.addEventListener('change', () => { updateJabatan(); if (selJab.value === '__lainnya__') inpJab.focus(); });
 inpJab.addEventListener('blur', () => { if (inpJab.value.trim()) inpJab.value = rapikanJabatan(inpJab.value); });
 
-const WAJIB = [['nama_pelaksana','Nama pelaksana'],['jadwal_pelaksanaan','Tanggal pelaksanaan'],['jenis_tugas','Jenis tugas'],['jenis_kegiatan','Jenis kegiatan'],['jumlah_sampel','Jumlah sampel'],['persentase','Persentase sampel terselesaikan'],['kecamatan','Kecamatan'],['kelurahan','Kelurahan'],['kode_sub_sls','Kode Sub-SLS'],['jabatan_kelurahan','Jabatan pejabat'],['nama_pejabat','Nama pejabat'],['nip_pejabat','NIP pejabat']];
+const targetEl = $('#jumlah_sampel'), selesaiEl = $('#sampel_selesai'), selesaiWarn = $('#selesaiWarn'), selesaiHint = $('#selesaiHint');
+const BASE_SELESAI_HINT = 'Isikan jumlah sampel terselesaikan per tanggal pelaksanaan di laporan ini';
+function sampelUpdate() {
+  const tv = targetEl.value.trim(), sv = selesaiEl.value.trim();
+  const tOk = /^\d+$/.test(tv), sOk = /^\d+$/.test(sv);
+  const t = tOk ? parseInt(tv, 10) : null, s = sOk ? parseInt(sv, 10) : null;
+  const over = t != null && s != null && s > t;
+  const notInt = sv !== '' && !sOk;
+  let warn = '';
+  if (notInt) warn = 'Jumlah sampel terselesaikan harus bilangan bulat 0 atau lebih.';
+  else if (over) warn = 'Jumlah sampel terselesaikan tidak boleh melebihi jumlah target sampel (' + t + ').';
+  selesaiEl.classList.toggle('bad', !!warn);
+  selesaiWarn.textContent = warn;
+  selesaiWarn.classList.toggle('on', !!warn);
+  if (t != null && s != null && !over && t > 0) {
+    selesaiHint.textContent = BASE_SELESAI_HINT + ' · Progres: ' + ((s / t) * 100).toFixed(2) + '%';
+  } else {
+    selesaiHint.textContent = BASE_SELESAI_HINT;
+  }
+}
+targetEl.addEventListener('input', sampelUpdate);
+selesaiEl.addEventListener('input', sampelUpdate);
+
+const WAJIB = [['nama_pelaksana','Nama pelaksana'],['jadwal_pelaksanaan','Tanggal pelaksanaan'],['jenis_tugas','Jenis tugas'],['jenis_kegiatan','Jenis kegiatan'],['jumlah_sampel','Jumlah target sampel'],['sampel_selesai','Jumlah sampel terselesaikan'],['kecamatan','Kecamatan'],['kelurahan','Kelurahan'],['kode_sub_sls','Kode Sub-SLS'],['jabatan_kelurahan','Jabatan pejabat'],['nama_pejabat','Nama pejabat'],['nip_pejabat','NIP pejabat']];
 [...WAJIB.map(w => w[0]), 'rt', 'foto'].forEach(id => { const l = document.querySelector('label[for="' + id + '"]'); if (l) l.insertAdjacentHTML('beforeend', ' <span class="rq" aria-hidden="true">*</span>'); });
 function clearErr(el) {
   const host = el.closest('.unit, .rtrw') || el;
-  el.classList.remove('bad');
-  host.classList.remove('bad');
+  const keepBad = el.nextElementSibling && el.nextElementSibling.classList.contains('warn') && el.nextElementSibling.classList.contains('on');
+  if (!keepBad) el.classList.remove('bad');
+  if (host !== el || !keepBad) host.classList.remove('bad');
   if (host.classList.contains('list') || host.classList.contains('unit') || host.classList.contains('rtrw')) {
     host.querySelectorAll('input.bad, textarea.bad').forEach(t => {
       if (t === rtEl && isRtRwBad(t.value, MAX_RT, false)) return;
@@ -373,37 +508,62 @@ function setErr(el, t) {
   const m = document.createElement('small'); m.className = 'err'; m.textContent = t; host.insertAdjacentElement('afterend', m);
 }
 ['input', 'change'].forEach(ev => $('#frm').addEventListener(ev, e => clearErr(e.target.closest('.list, .unit, .rtrw') || e.target)));
-function isIsianKosong(raw) {
+function isIsianKosong(raw, k = '') {
   const s = raw.trim().toLowerCase();
   if (!s) return true;
   const norm = s.replace(/[^\p{L}\p{N}\s]+/gu, ' ').replace(/\s+/g, ' ').trim();
   if (!norm || norm.length < 3) return true;
-  const neg = '(?:tidak|tdk|tak|tiada|ga|gak|ngga|nggak|ndak|nda|belum|blm|tanpa)';
-  const ada = '(?:ada|ditemukan|terdapat|memiliki|punya)';
-  const obj = '(?:permasalahan|masalah|kendala|hambatan|keluhan|rekomendasi|saran|catatan|usulan|masukan|tambahan)';
-  const tail = '(?:\\s+(?:apa\\s*apa|apapun|lagi|(?:yang|yg)?\\s*(?:berarti|ditemukan|dihadapi|terjadi|signifikan|sama\\s+sekali|di\\s*lapangan|saat\\s+ini|untuk\\s+saat\\s+ini)))*';
-  const re = new RegExp(
+  const neg = '(?:tidak|tdk|tak|tiada|ga|gak|ngga|nggak|ndak|nda|belum|blm|tanpa|nihil|kosong|minim|bebas)';
+  const ada = '(?:ada|adanya|terdapat|ditemukan|ditemui|didapat|didapatkan|dijumpai|mengalami|menemukan|menemui|memiliki|punya|muncul|terjadi)';
+  const objMasalah = '(?:permasalahan|masalah|kendala|hambatan|kesulitan|gangguan|keluhan)(?:nya)?';
+  const objRekom = '(?:rekomendasi|saran|catatan|usulan|masukan|tambahan|tindak\\s+lanjut)(?:nya)?';
+  const objAll = '(?:' + objMasalah + '|' + objRekom + ')';
+  const tail = '(?:\\s+(?:apa\\s*apa|apapun|lagi|(?:yang|yg)?\\s*(?:berarti|ditemukan|ditemui|didapat|didapatkan|dihadapi|terjadi|signifikan|sama\\s+sekali|di\\s*lapangan|saat\\s+ini|untuk\\s+saat\\s+ini|selama\\s+ini|sejauh\\s+ini)))*';
+  const reShort = new RegExp(
     '^(?:' +
-      '(?:nihil|kosong|none|null|n\\s*a|tidak|tdk|no|strip)' +
-      '|' + neg + '(?:\\s+' + ada + ')?(?:\\s+' + obj + ')?' + tail +
-      '|' + obj + '\\s+(?:' + neg + '(?:\\s+ada)?|nihil|kosong)' + tail +
+      '(?:nihil|kosong|none|null|n\\s*a|tidak|tdk|no|strip|aman|lancar)' +
+      '|' + neg + '(?:\\s+' + ada + ')?(?:\\s+' + objAll + ')?' + tail +
+      '|' + objAll + '\\s+(?:' + neg + '(?:\\s+' + ada + ')?|nihil|kosong)' + tail +
     ')$'
   );
-  return re.test(norm);
+  if (reShort.test(norm)) return true;
+  const hasContrast = /\b(?:namun|tetapi|tapi|akan\s+tetapi|hanya\s+saja|kecuali|cuma|melainkan|sedangkan|meskipun|walaupun)\b/.test(norm);
+  if (!hasContrast) {
+    const targetObj = k === 'permasalahan' ? objMasalah : (k === 'rekomendasi' ? objRekom : objAll);
+    const reNoObj = new RegExp('\\b' + neg + '(?:\\s+(?:pernah|juga|lagi|satupun|satu\\s+pun))?(?:\\s+' + ada + ')?(?:\\s+(?:suatu|sebuah|satupun|satu\\s+pun|sama\\s+sekali))?\\s+' + targetObj + '\\b');
+    const reObjNo = new RegExp('\\b' + targetObj + '(?:\\s+(?:yang|yg|di\\s+lapangan|selama\\s+ini|saat\\s+ini|sampai\\s+saat\\s+ini|sejauh\\s+ini|dalam\\s+pelaksanaan|selama\\s+kegiatan|selama\\s+pendataan)){0,4}\\s+(?:' + neg + '(?:\\s+' + ada + ')?|nihil|kosong)\\b');
+    if (reNoObj.test(norm) || reObjNo.test(norm)) return true;
+    if (k === 'permasalahan') {
+      const reLancar = /\b(?:berjalan\s+(?:dengan\s+)?(?:lancar|baik|aman|normal|kondusif)|semua(?:nya)?\s+(?:lancar|aman|baik)|aman\s+(?:dan\s+)?(?:lancar|terkendali)|lancar\s+(?:dan\s+)?(?:aman|terkendali|jaya)|baik\s+baik\s+saja)\b/;
+      if (reLancar.test(norm)) return true;
+    }
+  }
+  return false;
 }
 function validateAll() {
   const bad = [];
   const fail = (el, t, focusEl) => { setErr(el, t); bad.push(focusEl || el); };
-  ['nama_pelaksana', 'nama_pejabat'].forEach(id => { $('#' + id).value = rapikanNama($('#' + id).value); });
-  nipUpdate(); slsUpdate(); rtrwUpdate(true);
+  $('#nama_pelaksana').value = rapikanNama($('#nama_pelaksana').value);
+  if (!pejabatCheck(true) && pejabatEl.value.trim()) pejabatEl.value = rapikanNama(pejabatEl.value);
+  nipUpdate(); slsUpdate(); rtrwUpdate(true); sampelUpdate();
   WAJIB.forEach(([id, lbl]) => {
     const el = $('#' + id), val = el.value.trim(); clearErr(el);
     if (!val) return fail(el, lbl + ' wajib diisi.');
+    if (id === 'nama_pejabat' && pejabatCheck(true)) bad.push(el);
     if (id === 'nip_pejabat' && !/^\d{18}$/.test(val)) fail(el, 'NIP harus 18 angka (baru ' + val.length + ' angka).');
-    if (id === 'kode_sub_sls' && !/^\d{2}$/.test(val)) fail(el, 'Kode Sub-SLS harus 2 angka (baru ' + val.length + ' angka).');
-    if (id === 'jumlah_sampel' && !(Number.isInteger(Number(val)) && Number(val) >= 0)) fail(el, 'Jumlah sampel harus bilangan bulat 0 atau lebih.');
-    if (id === 'persentase' && !(Number.isFinite(Number(val)) && Number(val) >= 0 && Number(val) <= 100)) fail(el, 'Persentase harus angka antara 0 sampai 100.');
+    if (id === 'kode_sub_sls') {
+      if (!/^\d{2}$/.test(val)) fail(el, 'Kode Sub-SLS harus 2 angka (baru ' + val.length + ' angka).');
+      else if (Number(val) >= 20) bad.push(el);
+    }
+    if (id === 'jumlah_sampel' && !/^\d+$/.test(val)) fail(el, 'Jumlah target sampel harus bilangan bulat 0 atau lebih.');
+    if (id === 'sampel_selesai' && !/^\d+$/.test(val)) {
+      if (!selesaiWarn.classList.contains('on')) fail(el, 'Jumlah sampel terselesaikan harus bilangan bulat 0 atau lebih.');
+      else bad.push(el);
+    }
   });
+  if (/^\d+$/.test(targetEl.value.trim()) && /^\d+$/.test(selesaiEl.value.trim()) && parseInt(selesaiEl.value.trim(), 10) > parseInt(targetEl.value.trim(), 10)) {
+    bad.push(selesaiEl);
+  }
   const rtrwBox = $('#rtrwBox'); clearErr(rtrwBox);
   if (!/^\d{3}$/.test(rtEl.value) || !/^\d{3}$/.test(rwEl.value)) {
     const rtBad = !/^\d{3}$/.test(rtEl.value), rwBad = !/^\d{3}$/.test(rwEl.value);
@@ -521,11 +681,15 @@ $('#frm').onsubmit = async e => {
     }
     btn.textContent = 'Menyimpan laporan…';
     showPop('ld', 'Menyimpan laporan…', 'Mengirim data laporan ke server…', { pct: 90 });
+    const jmlSampel = v('jumlah_sampel') === '' ? null : parseInt(v('jumlah_sampel'), 10);
+    const sampelSelesai = v('sampel_selesai') === '' ? null : parseInt(v('sampel_selesai'), 10);
+    const persentase = (jmlSampel != null && sampelSelesai != null)
+      ? (jmlSampel > 0 ? Number(((sampelSelesai / jmlSampel) * 100).toFixed(2)) : 0)
+      : null;
     const row = {
       id, nama_pelaksana: v('nama_pelaksana'), jadwal_pelaksanaan: v('jadwal_pelaksanaan'),
       jenis_tugas: v('jenis_tugas'), jenis_kegiatan: v('jenis_kegiatan'),
-      jumlah_sampel: v('jumlah_sampel') === '' ? null : parseInt(v('jumlah_sampel'), 10),
-      persentase: v('persentase') === '' ? null : parseFloat(v('persentase')),
+      jumlah_sampel: jmlSampel, sampel_selesai: sampelSelesai, persentase,
       kelurahan: v('kelurahan'), kecamatan: v('kecamatan'),
       rt_rw: getRtRw(), kode_sub_sls: v('kode_sub_sls'),
       jabatan_kelurahan: getJabatan(),
@@ -541,7 +705,7 @@ $('#frm').onsubmit = async e => {
     if (!r.ok) throw new Error('Simpan gagal (' + r.status + '): ' + await r.text());
     fill.style.width = '100%';
     showPop('ok', 'Laporan Berhasil Dikirim!', 'Data laporan dan foto dokumentasi sudah tersimpan.');
-    $('#frm').reset(); selKec.onchange(); updateJabatan(); nipUpdate(); slsUpdate(); rtrwUpdate(false); fotos.length = 0; renderPrev();
+    $('#frm').reset(); selKec.onchange(); updateJabatan(); nipUpdate(); slsUpdate(); rtrwUpdate(false); sampelUpdate(); pejabatCheck(false); fotos.length = 0; renderPrev();
     document.querySelectorAll('.list').forEach(l => { l.innerHTML = ''; if (l.dataset.k !== 'hasil_kegiatan') addItem(l.dataset.k); });
   } catch (err) {
     const errMsg = err.message + ' Periksa koneksi lalu coba kirim lagi.';
