@@ -577,7 +577,7 @@ function buildReportModel(r) {
   }
 
   units.push(
-    tbFrom(`<tbody><tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr><tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} ${kel}, <span style="white-space:nowrap">${esc(r.nama_pejabat)}</span></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><th>C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI</th></tr><tr><td style="text-align:center">${esc(r.jabatan_kelurahan)} di Kelurahan ${kel} Kecamatan ${kec} Kota Parepare, <span style="white-space:nowrap">${esc(r.nama_pejabat)}</span></td></tr></tbody>`),
     tbFrom(`<tbody><tr><th>D. LEGALITAS</th></tr><tr><td style="padding:0"><table class="ttd"><tr><td>Mengetahui,<br>Kepala BPS Kota Parepare</td><td>PELAKSANA TUGAS</td></tr><tr><td><u>Dian Ernawaty, S.ST., M.A.P.</u><br>NIP. 19850324 200801 2 002</td><td class="pel"><u>${esc(r.nama_pelaksana)}</u></td></tr></table></td></tr></tbody>`)
   );
 
@@ -845,7 +845,7 @@ function buildWordDoc(list, fotoMap, fotoErrs = new Map()) {
         new TableRow({ cantSplit: true, children: [cell([p('6. Progress Kegiatan:'), pInd(`${jt} ${jk} di ${str(r.rt_rw)} Sub ${fmtSub(r.kode_sub_sls)} telah selesai dilaksanakan sebesar ${str(r.persentase)} persen.`)], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell(fotoChildren, { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('C. PEJABAT DAN TEMPAT YANG DIKUNJUNGI', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
-        new TableRow({ cantSplit: true, children: [cell([p(`${str(r.jabatan_kelurahan)} ${kel}, ${str(r.nama_pejabat).trim().replace(/\s+/g, '\u00A0').replace(/-/g, '\u2011')}`, { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
+        new TableRow({ cantSplit: true, children: [cell([p(`${str(r.jabatan_kelurahan)} di Kelurahan ${kel} Kecamatan ${kec} Kota Parepare, ${str(r.nama_pejabat).trim().replace(/\s+/g, '\u00A0').replace(/-/g, '\u2011')}`, { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [cell([p('D. LEGALITAS', { alignment: AlignmentType.CENTER })], { columnSpan: 2, width: { size: 10206, type: WidthType.DXA } })] }),
         new TableRow({ cantSplit: true, children: [
           cell([p('Mengetahui,', { alignment: AlignmentType.CENTER }), p('Kepala BPS Kota Parepare', { alignment: AlignmentType.CENTER })], { width: { size: 5103, type: WidthType.DXA }, verticalAlign: VerticalAlign.CENTER }),
