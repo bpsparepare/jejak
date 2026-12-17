@@ -558,10 +558,10 @@ function buildReportModel(r) {
   const units = [
     tbFrom(`<tbody><tr><th>B. URAIAN PEKERJAAN (RINGKASAN HASIL)</th></tr><tr><td>1. Tujuan Utama Perjalanan Dinas:<div class="t">Pelaksanaan ${jt} ${jk} di ${lok}</div></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>2. Kegiatan dilaksanakan di ${lok}:<div class="t">Tanggal berangkat : ${t}<br>Tanggal pulang &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: ${t}</div></td></tr></tbody>`),
-    tbFrom(`<tbody><tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jt} ${jk} sebanyak ${esc(r.sampel_selesai)} responden di ${lok}.</li>${li(r.hasil_kegiatan)}</ul></td></tr></tbody>`),
+    tbFrom(`<tbody><tr><td>3. Hasil Kegiatan:<ul><li>Telah dilaksanakan ${jt} ${jk} sebanyak ${esc(r.sampel_selesai)} responden di ${lok}</li>${li(r.hasil_kegiatan)}</ul></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>4. Permasalahan yang Ditemui:<ul>${li(r.permasalahan)}</ul></td></tr></tbody>`),
     tbFrom(`<tbody><tr><td>5. Rekomendasi yang Disampaikan:<ul>${li(r.rekomendasi)}</ul></td></tr></tbody>`),
-    tbFrom(`<tbody><tr><td>6. Progress Kegiatan:<div class="t">${jt} ${jk} di ${esc(r.rt_rw)} Sub ${esc(fmtSub(r.kode_sub_sls))} telah selesai dilaksanakan sebesar ${esc(r.persentase)} persen.</div></td></tr></tbody>`)
+    tbFrom(`<tbody><tr><td>6. Progress Kegiatan:<div class="t">${jt} ${jk} di ${esc(r.rt_rw)} Sub ${esc(fmtSub(r.kode_sub_sls))} telah selesai dilaksanakan sebesar ${esc(r.persentase)} persen</div></td></tr></tbody>`)
   ];
 
   if (!dokList.length) {
@@ -757,7 +757,7 @@ function buildWordDoc(list, fotoMap, fotoErrs = new Map()) {
     const jk = str(r.jenis_kegiatan), jt = str(r.jenis_tugas), kel = str(r.kelurahan), kec = str(r.kecamatan), t = tgl(r.jadwal_pelaksanaan);
     const lok = `Kelurahan ${kel}, Kecamatan ${kec}, Kota Parepare`;
     const hasilItems = [
-      `Telah dilaksanakan ${jt} ${jk} sebanyak ${str(r.sampel_selesai)} responden di ${lok}.`,
+      `Telah dilaksanakan ${jt} ${jk} sebanyak ${str(r.sampel_selesai)} responden di ${lok}`,
       ...(Array.isArray(r.hasil_kegiatan) ? r.hasil_kegiatan : [])
     ];
 
